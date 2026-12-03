@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Tim Yau Cheng — Electrical Engineering",
+      "hasCanvas": false,
+      "bodyTextLen": 2496,
+      "bodyTextHash": "190bd449861fbc4aef76225b8d5897c70353d22f0725947ff235193281beafba",
+      "bodyTextPrefix": "TYC / EE Home About Projects GitHub Home About Projects GitHub E",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Tim Yau Cheng — Electrical Engineering",
+      "hasCanvas": false,
+      "bodyTextLen": 2479,
+      "bodyTextHash": "a460096500e4c8e4db773c4b7a66d247128d08ffa6086026558e08fc64d20ce5",
+      "bodyTextPrefix": "TYC / EE Open menu Home About Projects GitHub Electrical Enginee",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
