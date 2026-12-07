@@ -13,10 +13,15 @@ function Home() {
       <Navbar />
       <main>
         <Hero />
-        <About />
-        <Projects />
+        {/* Revealed by the scene once the display has finished its full-bleed
+            zoom. The scene drives opacity/transform every frame so scrolling
+            back up reverses the dissolve smoothly. */}
+        <div className="page-content">
+          <About />
+          <Projects />
+          <Footer />
+        </div>
       </main>
-      <Footer />
     </>
   );
 }

@@ -47,7 +47,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <a href="#home" className="font-mono text-sm font-medium tracking-wide text-fg">
           TYC
@@ -84,7 +84,11 @@ export function Navbar() {
           onClick={() => setOpen((value) => !value)}
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          {open ? (
+            <X className="size-5" aria-hidden="true" />
+          ) : (
+            <Menu className="size-5" aria-hidden="true" />
+          )}
         </button>
       </div>
       <div id="mobile-nav" className="mobile-nav md:hidden" data-open={open ? "true" : "false"}>

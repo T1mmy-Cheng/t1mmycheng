@@ -112,8 +112,16 @@
 
 .draft-grid {
   background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--color-fg) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-fg) 7%, transparent) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-fg) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-fg) 7%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 3rem 3rem;
   mask-image: linear-gradient(to bottom, black 20%, transparent 88%);
 }
@@ -152,14 +160,17 @@
 }
 
 .secondary-action {
-  background: transparent;
+  /* A faint fill plus a slightly brighter ring keeps the pill outline intact
+     at its left and right tangents, where a hairline border on a transparent
+     background tends to disappear. */
+  background: rgb(255 255 255 / 0.028);
   color: var(--color-fg);
-  border: 1px solid var(--color-line);
+  border: 1px solid rgb(255 255 255 / 0.17);
 }
 
 .secondary-action:hover {
   background: var(--color-raised);
-  border-color: color-mix(in oklab, var(--color-fg) 28%, transparent);
+  border-color: color-mix(in oklab, var(--color-fg) 30%, transparent);
 }
 
 .reveal {
@@ -175,6 +186,67 @@
   opacity: 1;
   transform: none;
   filter: none;
+}
+
+/* The rest of the page is held back until the MacBook display has finished
+   its full-bleed zoom. The scene drives opacity and the rise-in transform
+   every frame, so the dissolve reverses when scrolling back up. */
+.page-content {
+  position: relative;
+  z-index: 36;
+  /* Pull the content over the last viewport of the pinned stage so the
+     full-screen canvas can dissolve in place instead of scrolling away. */
+  margin-top: -100vh;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* Colour-grade wash that follows the MacBook dissolve: a cool, darkened scrim
+   with a light desaturation sits over the incoming page while it rises, then
+   resolves to clean colour as the handoff completes. Opacity is driven by the
+   scene per frame; this rule only defines the look. */
+.mb-grade {
+  position: fixed;
+  inset: 0;
+  z-index: 37;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 9, 13, 0.9) 0%,
+      rgba(6, 9, 13, 0.52) 26%,
+      rgba(11, 20, 31, 0.16) 58%,
+      rgba(6, 9, 13, 0) 82%
+    ),
+    radial-gradient(120% 90% at 50% 0%, rgba(36, 54, 74, 0.32), transparent 62%);
+  backdrop-filter: saturate(0.58) brightness(0.9) contrast(1.04);
+  -webkit-backdrop-filter: saturate(0.58) brightness(0.9) contrast(1.04);
+}
+
+/* Force the About reveals on while the incoming page is parked over the
+   dissolving canvas; otherwise the crossfade would land on empty spacing.
+   Sections below About keep their own observers and animate in normally. */
+.page-content[data-handoff="true"] #about .reveal {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+/* Reduced motion or a failed WebGL context: the hero returns to normal flow,
+   so the content must not overlap it. */
+.mb-stage[data-static="true"] + .page-content {
+  margin-top: 0;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none !important;
+}
+
+.mb-stage[data-static="true"] .mb-grade {
+  display: none;
 }
 
 @keyframes rise {
@@ -252,7 +324,7 @@
 }
 
 .mb-stage {
-  height: 300vh;
+  height: 380vh;
 }
 
 .mb-stage[data-static="true"] {
@@ -262,13 +334,46 @@
 .mb-sticky {
   position: sticky;
   top: 0;
+  /* The 3D canvas grows past the viewport edges during the intro push-in and
+     the display zoom; clip both axes at the pinned hero so the takeover never
+     widens the page or spawns an inner scrollbar. */
+  overflow: clip;
   display: flex;
   height: 100vh;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.75rem;
-  padding: 5rem 1.25rem 2.75rem;
+  padding: 9rem 1.25rem 0;
+}
+
+/* Faint drafting grid behind the product shot — half-size squares that
+   dissolve around the MacBook so the lattice never runs across the laptop. */
+.mb-sticky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 6%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 6%) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  /* Scroll with the hero copy (shifted from JS), then fade out right below
+     the buttons so the lattice never runs down over the MacBook. */
+  transform: translate3d(0, var(--mb-shift, 0px), 0);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0 44.5%,
+    rgb(0 0 0 / 0.45) 48.5%,
+    transparent 53.5%
+  );
+  mask-image: linear-gradient(to bottom, #000 0 44.5%, rgb(0 0 0 / 0.45) 48.5%, transparent 53.5%);
+}
+
+.mb-scene,
+.mb-hint {
+  z-index: 1;
 }
 
 .mb-stage[data-static="true"] .mb-sticky {
@@ -278,6 +383,8 @@
 }
 
 .mb-copy {
+  position: relative;
+  z-index: 1;
   width: min(100%, 40rem);
   text-align: center;
 }
@@ -291,215 +398,86 @@
   display: grid;
   place-items: center;
   width: min(100%, 54rem);
-  height: min(52vh, 32rem);
+  /* Fill the space under the copy so the studio table always reaches the
+     bottom edge of the sticky ride — no hard cut line, no dead band. */
+  flex: 1 1 auto;
+  min-height: 0;
   perspective: 1600px;
   perspective-origin: 50% 55%;
 }
 
-.mb-rig {
-  --rx: 50deg;
-  --ry: -14deg;
-  --lid: 0deg;
-  --glow: 0;
-  position: relative;
-  width: min(86vw, 40rem);
-  height: min(52vw, 26rem);
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-}
-
-.mb-base,
-.mb-lid,
-.mb-shell,
-.mb-bezel,
-.mb-body,
-.mb-deck,
-.mb-lip {
-  position: absolute;
-  transform-style: preserve-3d;
-}
-
-.mb-base {
-  inset: 0;
-}
-
-.mb-body {
-  inset: 0;
-  border-radius: 18px;
-  background: #2a2f35;
-  transform: translateZ(-8px);
-}
-
-.mb-deck {
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 16%),
-    linear-gradient(165deg, #454b54, #2c3138 40%, #1b1f24);
-  transform: translateZ(1px);
-  padding: 7% 5% 5%;
-  gap: 6%;
-}
-
-.mb-lip {
-  left: 6%;
-  right: 6%;
-  bottom: 0;
-  height: 14px;
-  transform-origin: center bottom;
-  transform: rotateX(90deg);
-  background: linear-gradient(#32373d, #15181c);
-}
-
-.mb-keys {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 3px;
-}
-
-.mb-key-row {
-  display: flex;
-  height: 16%;
-  justify-content: center;
-  gap: 3px;
-}
-
-.mb-key {
-  flex: 1;
-  border-radius: 3px;
-  background: linear-gradient(#323840, #1c2026);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 10%),
-    0 1px 0 #0c0e11;
-}
-
-.mb-key-space {
-  flex: 4.2;
-}
-
-.mb-trackpad {
-  width: 42%;
-  height: 26%;
-  flex: none;
-  align-self: center;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #3a4048, #282d33);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 40%);
-}
-
-.mb-lid {
-  inset: 0;
-  transform-origin: center top;
-  transform: rotateX(var(--lid));
-}
-
-.mb-shell,
-.mb-bezel {
-  inset: 0;
-  border-radius: 16px 16px 12px 12px;
-  backface-visibility: hidden;
-}
-
-.mb-shell {
-  background:
-    radial-gradient(80% 60% at 32% 22%, #9aa1aa 0%, transparent 42%),
-    linear-gradient(160deg, #7a828b 0%, #555c66 28%, #343a42 62%, #22262c 100%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
-  transform: translateZ(6px);
-}
-
-.mb-bezel {
-  display: flex;
-  background: #070708;
-  padding: 4.2% 3% 2.8%;
-  transform: rotateY(180deg) translateZ(6px);
-}
-
-.mb-notch {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: 16%;
-  height: 5%;
-  transform: translateX(-50%);
-  border-radius: 0 0 8px 8px;
-  background: #070708;
-}
-
-.mb-screen {
-  position: relative;
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #101114;
-  opacity: var(--glow);
-  transform: rotate(180deg);
-}
-
-.mb-screen::after {
+.mb-scene::before {
   content: "";
   position: absolute;
+  inset: -14% 0 2%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      56% 52% at 50% 34%,
+      rgb(64 82 104 / 24%),
+      rgb(26 34 45 / 8%) 58%,
+      transparent 78%
+    ),
+    radial-gradient(80% 60% at 50% 88%, rgb(227 155 18 / 4%), transparent 70%);
+  filter: blur(9px);
+}
+
+.mb-canvas {
+  position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, rgb(255 255 255 / 14%), transparent 36%);
 }
 
-.mb-titlebar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.6rem 0;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--color-muted);
+.mb-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.mb-mark {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: #e39b12;
-}
-
-.mb-app {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: 0.1rem 0.55rem 0.3rem;
-}
-
-.mb-app .dial-plate {
-  padding: 0.3rem;
-}
-
-.mb-app .dial-fit {
-  width: min(74%, 14rem);
-}
-
-.mb-shadow {
+.mb-scene-vignette {
   position: absolute;
-  bottom: 8%;
-  width: 58%;
-  height: 1.25rem;
+  right: 14%;
+  bottom: -6%;
+  left: 14%;
+  z-index: -1;
+  height: 26%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgb(0 0 0 / 48%), transparent 72%);
   pointer-events: none;
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 30%), transparent 70%);
+  filter: blur(16px);
+}
+
+@media (max-width: 640px) {
+  .mb-sticky {
+    gap: 0.25rem;
+    padding: 7rem 1rem 0;
+  }
+
+  .mb-sticky::before {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0 47.5%,
+      rgb(0 0 0 / 0.45) 51.5%,
+      transparent 55.5%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0 47.5%,
+      rgb(0 0 0 / 0.45) 51.5%,
+      transparent 55.5%
+    );
+  }
+
+  .mb-scene {
+    width: 100vw;
+    margin-right: calc(50% - 50vw);
+    margin-left: calc(50% - 50vw);
+  }
 }
 
 .mb-hint {
-  position: absolute;
-  bottom: 1.1rem;
+  margin-top: 1.6rem;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.16em;
@@ -519,6 +497,15 @@
     opacity: 1;
     transform: none;
     filter: none;
+    transition: none;
+  }
+
+  .page-content,
+  .page-content[data-revealed="true"] {
+    margin-top: 0;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none !important;
     transition: none;
   }
 

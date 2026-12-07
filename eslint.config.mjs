@@ -5,7 +5,6 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-/** Flat ESLint config for the TanStack Start app-builder template. */
 export default tseslint.config(
   {
     ignores: [
@@ -13,6 +12,10 @@ export default tseslint.config(
       ".output/**",
       ".vercel/**",
       ".nitro/**",
+      ".tanstack/**",
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
       "node_modules/**",
       "src/routeTree.gen.ts",
     ],
@@ -37,11 +40,14 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-unused-vars": [
         "warn",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
       ],
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
-  // Disable rules that conflict with Prettier formatting.
   prettier,
 );

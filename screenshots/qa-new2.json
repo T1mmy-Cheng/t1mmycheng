@@ -1,0 +1,802 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "status": 200,
+      "consoleErrors": [],
+      "ignoredPlatformErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin"
+      ],
+      "pageErrors": [],
+      "checks": {
+        "canvasVisible": true,
+        "modelRenderedAtStart": true,
+        "modelRenderedAtEnd": true,
+        "startClosed": true,
+        "startLogoFacesViewer": true,
+        "endInterior112": true,
+        "endKeyboardUp": true,
+        "endScreenFacesViewer": true,
+        "endRotationSettled": true,
+        "halfTurnSpin": true,
+        "lidOpensDuringSpin": true,
+        "studioTablePresent": true,
+        "displayNotchAtTop": true,
+        "zoomStartsAfterOpen": true,
+        "zoomDivesIntoDisplay": true,
+        "clockTicks": true,
+        "copyScrollsAway": true,
+        "noHorizontalOverflow": true,
+        "reopensClosedOnScrollBack": true,
+        "noConsoleErrors": true,
+        "noPageErrors": true
+      },
+      "states": {
+        "start": {
+          "debug": {
+            "progress": 0,
+            "lidDeg": 0,
+            "interiorDeg": 180,
+            "rotationDeg": [
+              62,
+              -180,
+              0
+            ],
+            "keyboardUp": [
+              0,
+              0.46947156278589086,
+              0.8829475928589269
+            ],
+            "screenNormal": [
+              0,
+              -0.46947156278589086,
+              -0.8829475928589269
+            ],
+            "logoFacing": 0.987205503012482,
+            "zoom": 0,
+            "cameraDistance": 16.641778069528055,
+            "clockSeconds": 37,
+            "clockTimestamp": 1796568937786,
+            "tableY": -4.127263051043385,
+            "tableGap": 0.019999999999999574
+          },
+          "pixels": {
+            "width": 864,
+            "height": 416,
+            "coverage": 0.6078503383190883,
+            "bbox": [
+              0,
+              0.10096153846153846,
+              0.9976851851851852,
+              0.9951923076923077
+            ],
+            "luma": 122.85852908328603,
+            "rgb": [
+              119.54600047602483,
+              122.64274336769256,
+              126.62522199234698
+            ],
+            "p10": 36,
+            "p50": 138,
+            "p90": 197,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 864,
+            "height": 416
+          },
+          "copyOpacity": 1,
+          "copyTop": 144,
+          "stageHeight": 3040,
+          "scrollY": 0,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": -486174073,
+            "alpha": 147051,
+            "seconds": 37
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        },
+        "early": {
+          "debug": {
+            "progress": 0.3476812386216111,
+            "lidDeg": -44.95235665799283,
+            "interiorDeg": 135.04764334200718,
+            "rotationDeg": [
+              21.014027753006538,
+              -61.00846767001899,
+              0
+            ],
+            "keyboardUp": [
+              -5.551115123125784e-17,
+              0.9334926591218645,
+              0.3585965077431609
+            ],
+            "screenNormal": [
+              -0.6179856656982622,
+              -0.7834238721165497,
+              0.0658843956440957
+            ],
+            "logoFacing": 0.12059064749294132,
+            "zoom": 0,
+            "cameraDistance": 20.755381813566615,
+            "clockSeconds": 39,
+            "clockTimestamp": 1796568939166,
+            "tableY": -3.1480561185535434,
+            "tableGap": 0.020000000000000018
+          },
+          "pixels": {
+            "width": 864,
+            "height": 416,
+            "coverage": 0.32227118945868943,
+            "bbox": [
+              0.1111111111111111,
+              0.1201923076923077,
+              0.8888888888888888,
+              0.9951923076923077
+            ],
+            "luma": 52.92872435941709,
+            "rgb": [
+              51.78437737412805,
+              52.644001657573035,
+              54.52351681745977
+            ],
+            "p10": 20,
+            "p50": 55,
+            "p90": 76,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 864,
+            "height": 416
+          },
+          "copyOpacity": 1,
+          "copyTop": -640,
+          "stageHeight": 3040,
+          "scrollY": 784,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": -1538343707,
+            "alpha": 149027,
+            "seconds": 39
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        },
+        "middle": {
+          "debug": {
+            "progress": 0.49715820670699695,
+            "lidDeg": -65.88440623214434,
+            "interiorDeg": 114.11559376785566,
+            "rotationDeg": [
+              1.9289237295154535,
+              -5.600101150206143,
+              0
+            ],
+            "keyboardUp": [
+              0,
+              0.9994333513852113,
+              0.033659710915645825
+            ],
+            "screenNormal": [
+              -0.08906776173955346,
+              -0.4389227275377636,
+              0.8940994201259257
+            ],
+            "logoFacing": -0.7491540164004844,
+            "zoom": 0,
+            "cameraDistance": 25.660670942585455,
+            "clockSeconds": 40,
+            "clockTimestamp": 1796568940236,
+            "tableY": -0.6855291127879356,
+            "tableGap": 0.020000000000000018
+          },
+          "pixels": {
+            "width": 864,
+            "height": 416,
+            "coverage": 0.416889245014245,
+            "bbox": [
+              0.14351851851851852,
+              0.1778846153846154,
+              0.8564814814814815,
+              0.9951923076923077
+            ],
+            "luma": 70.65953016550988,
+            "rgb": [
+              70.25859583555793,
+              70.40282968499733,
+              71.47696209289909
+            ],
+            "p10": 15,
+            "p50": 49,
+            "p90": 179,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 864,
+            "height": 416
+          },
+          "copyOpacity": 1,
+          "copyTop": -976,
+          "stageHeight": 3040,
+          "scrollY": 1120,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": -2068174004,
+            "alpha": 150505,
+            "seconds": 40
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        },
+        "end": {
+          "debug": {
+            "progress": 0.9976640746726527,
+            "lidDeg": -68,
+            "interiorDeg": 112,
+            "rotationDeg": [
+              0,
+              0,
+              0
+            ],
+            "keyboardUp": [
+              0,
+              1,
+              0
+            ],
+            "screenNormal": [
+              0,
+              -0.37460659341591185,
+              0.9271838545667874
+            ],
+            "logoFacing": -0.9999999999999999,
+            "zoom": 1,
+            "cameraDistance": 10.34996476482249,
+            "clockSeconds": 41,
+            "clockTimestamp": 1796568941478,
+            "tableY": -0.52,
+            "tableGap": 0.020000000000000018
+          },
+          "pixels": {
+            "width": 1658,
+            "height": 798,
+            "coverage": 0.8520003265098814,
+            "bbox": [
+              0.06755126658624849,
+              0,
+              0.9312424607961399,
+              0.9974937343358395
+            ],
+            "luma": 67.874418505626,
+            "rgb": [
+              66.4242008111647,
+              67.78070875781091,
+              69.74801733039526
+            ],
+            "p10": 12,
+            "p50": 23,
+            "p90": 245,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 1661.558349609375,
+            "height": 800.0095825195312
+          },
+          "copyOpacity": 1,
+          "copyTop": -2096,
+          "stageHeight": 3040,
+          "scrollY": 2240,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": -973232189,
+            "alpha": 150595,
+            "seconds": 41
+          },
+          "render": {
+            "calls": 34,
+            "triangles": 108004
+          }
+        },
+        "back": {
+          "debug": {
+            "progress": 0.003289893781448644,
+            "lidDeg": -0.000040638667997834374,
+            "interiorDeg": 179.999959361332,
+            "rotationDeg": [
+              61.999962947096826,
+              -179.9998924270553,
+              0
+            ],
+            "keyboardUp": [
+              -1.0587911840678754e-22,
+              0.46947213378372565,
+              0.882947289253756
+            ],
+            "screenNormal": [
+              -1.3316719658061297e-12,
+              -0.46947150752802536,
+              -0.8829476222400529
+            ],
+            "logoFacing": 0.9872055195992064,
+            "zoom": 0,
+            "cameraDistance": 16.641780299787776,
+            "clockSeconds": 47,
+            "clockTimestamp": 1796568947386,
+            "tableY": -4.127271920910601,
+            "tableGap": 0.019999999999999574
+          },
+          "pixels": {
+            "width": 864,
+            "height": 416,
+            "coverage": 0.6078503383190883,
+            "bbox": [
+              0,
+              0.10096153846153846,
+              0.9976851851851852,
+              0.9951923076923077
+            ],
+            "luma": 122.85966421941083,
+            "rgb": [
+              119.54713561214962,
+              122.64395173840605,
+              126.62635712847178
+            ],
+            "p10": 36,
+            "p50": 138,
+            "p90": 197,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 864,
+            "height": 416
+          },
+          "copyOpacity": 1,
+          "copyTop": 144,
+          "stageHeight": 3040,
+          "scrollY": 0,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "innerHeight": 800,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": -1031997384,
+            "alpha": 147755,
+            "seconds": 47
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        }
+      }
+    },
+    "mobile": {
+      "status": 200,
+      "consoleErrors": [],
+      "ignoredPlatformErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin"
+      ],
+      "pageErrors": [],
+      "checks": {
+        "canvasVisible": true,
+        "modelRenderedAtStart": true,
+        "modelRenderedAtEnd": true,
+        "startClosed": true,
+        "startLogoFacesViewer": true,
+        "endInterior112": true,
+        "endKeyboardUp": true,
+        "endScreenFacesViewer": true,
+        "endRotationSettled": true,
+        "halfTurnSpin": true,
+        "lidOpensDuringSpin": true,
+        "studioTablePresent": true,
+        "displayNotchAtTop": true,
+        "zoomStartsAfterOpen": true,
+        "zoomDivesIntoDisplay": true,
+        "clockTicks": true,
+        "copyScrollsAway": true,
+        "noHorizontalOverflow": true,
+        "reopensClosedOnScrollBack": true,
+        "noConsoleErrors": true,
+        "noPageErrors": true
+      },
+      "states": {
+        "start": {
+          "debug": {
+            "progress": 0,
+            "lidDeg": 0,
+            "interiorDeg": 180,
+            "rotationDeg": [
+              62,
+              -180,
+              0
+            ],
+            "keyboardUp": [
+              0,
+              0.46947156278589086,
+              0.8829475928589269
+            ],
+            "screenNormal": [
+              0,
+              -0.46947156278589086,
+              -0.8829475928589269
+            ],
+            "logoFacing": 0.9873648993943397,
+            "zoom": 0,
+            "cameraDistance": 24.6437541509146,
+            "clockSeconds": 52,
+            "clockTimestamp": 1796568952000,
+            "tableY": -4.127263051043385,
+            "tableGap": 0.019999999999999574
+          },
+          "pixels": {
+            "width": 390,
+            "height": 400,
+            "coverage": 0.6888461538461539,
+            "bbox": [
+              0,
+              0.23,
+              0.9948717948717949,
+              0.995
+            ],
+            "luma": 122.80960357342266,
+            "rgb": [
+              120.29477014703146,
+              122.63007630746324,
+              125.72726595942676
+            ],
+            "p10": 55,
+            "p50": 133,
+            "p90": 190,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 390,
+            "height": 400
+          },
+          "copyOpacity": 1,
+          "copyTop": 112,
+          "stageHeight": 3207,
+          "scrollY": 0,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": 456447369,
+            "alpha": 150912,
+            "seconds": 52
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        },
+        "early": {
+          "debug": {
+            "progress": 0.3481410340380879,
+            "lidDeg": -45.06890372939855,
+            "interiorDeg": 134.93109627060144,
+            "rotationDeg": [
+              20.907764246724852,
+              -60.699960716297966,
+              0
+            ],
+            "keyboardUp": [
+              1.1102230246251565e-16,
+              0.9341561235818009,
+              0.3568645916515437
+            ],
+            "screenNormal": [
+              -0.6173869892803525,
+              -0.7833932908591678,
+              0.07161185170197382
+            ],
+            "logoFacing": 0.12825683870337207,
+            "zoom": 0,
+            "cameraDistance": 23.05031086046006,
+            "clockSeconds": 53,
+            "clockTimestamp": 1796568953283,
+            "tableY": -3.137042651879488,
+            "tableGap": 0.020000000000000018
+          },
+          "pixels": {
+            "width": 390,
+            "height": 400,
+            "coverage": 0.5176410256410257,
+            "bbox": [
+              0,
+              0.155,
+              0.9948717948717949,
+              0.995
+            ],
+            "luma": 57.607142857142854,
+            "rgb": [
+              55.9500693481276,
+              57.36080840103031,
+              59.676045175351696
+            ],
+            "p10": 20,
+            "p50": 61,
+            "p90": 80,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 390,
+            "height": 400
+          },
+          "copyOpacity": 1,
+          "copyTop": -715,
+          "stageHeight": 3207,
+          "scrollY": 827,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": 861780672,
+            "alpha": 149702,
+            "seconds": 53
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        },
+        "middle": {
+          "debug": {
+            "progress": 0.4973653925264041,
+            "lidDeg": -65.89509271327432,
+            "interiorDeg": 114.10490728672568,
+            "rotationDeg": [
+              1.9191801731910658,
+              -5.571813406038558,
+              0
+            ],
+            "keyboardUp": [
+              -4.336808689942018e-19,
+              0.9994390610077903,
+              0.033489749653683204
+            ],
+            "screenNormal": [
+              -0.08862667478133839,
+              -0.4386045342138375,
+              0.8942993766542979
+            ],
+            "logoFacing": -0.7494117135489233,
+            "zoom": 0,
+            "cameraDistance": 25.66335829063674,
+            "clockSeconds": 54,
+            "clockTimestamp": 1796568954240,
+            "tableY": -0.684602812624813,
+            "tableGap": 0.020000000000000018
+          },
+          "pixels": {
+            "width": 390,
+            "height": 400,
+            "coverage": 0.7219230769230769,
+            "bbox": [
+              0,
+              0.175,
+              0.9948717948717949,
+              0.995
+            ],
+            "luma": 77.69064109394424,
+            "rgb": [
+              76.62344166222695,
+              77.47881370982064,
+              79.1588705380927
+            ],
+            "p10": 14,
+            "p50": 59,
+            "p90": 201,
+            "clipped": 0.0002131060202450719
+          },
+          "canvasRect": {
+            "width": 390,
+            "height": 400
+          },
+          "copyOpacity": 1,
+          "copyTop": -1070,
+          "stageHeight": 3207,
+          "scrollY": 1182,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": -1596099734,
+            "alpha": 143563,
+            "seconds": 54
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        },
+        "end": {
+          "debug": {
+            "progress": 0.9976650632148989,
+            "lidDeg": -68,
+            "interiorDeg": 112,
+            "rotationDeg": [
+              0,
+              0,
+              0
+            ],
+            "keyboardUp": [
+              0,
+              1,
+              0
+            ],
+            "screenNormal": [
+              0,
+              -0.37460659341591185,
+              0.9271838545667874
+            ],
+            "logoFacing": -1,
+            "zoom": 1,
+            "cameraDistance": 19.517248523440603,
+            "clockSeconds": 55,
+            "clockTimestamp": 1796568955463,
+            "tableY": -0.52,
+            "tableGap": 0.020000000000000018
+          },
+          "pixels": {
+            "width": 780,
+            "height": 800,
+            "coverage": 0.7630641025641025,
+            "bbox": [
+              0,
+              0.1675,
+              0.9974358974358974,
+              0.9975
+            ],
+            "luma": 60.920949612728705,
+            "rgb": [
+              60.45299820225474,
+              60.74790403064568,
+              61.87257850434315
+            ],
+            "p10": 14,
+            "p50": 29,
+            "p90": 245,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 822.89990234375,
+            "height": 843.9999389648438
+          },
+          "copyOpacity": 1,
+          "copyTop": -2251,
+          "stageHeight": 3207,
+          "scrollY": 2363,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": 153745790,
+            "alpha": 154548,
+            "seconds": 55
+          },
+          "render": {
+            "calls": 34,
+            "triangles": 108004
+          }
+        },
+        "back": {
+          "debug": {
+            "progress": 0.0020640194664246435,
+            "lidDeg": -0.000010035411893431891,
+            "interiorDeg": 179.9999899645881,
+            "rotationDeg": [
+              61.99999085006563,
+              -179.9999734356744,
+              0
+            ],
+            "keyboardUp": [
+              0,
+              0.4694717037895083,
+              0.8829475178859592
+            ],
+            "screenNormal": [
+              -8.120611467070369e-14,
+              -0.4694715491403789,
+              -0.8829476001143743
+            ],
+            "logoFacing": 0.9873649038496111,
+            "zoom": 0,
+            "cameraDistance": 24.64375342986265,
+            "clockSeconds": 0,
+            "clockTimestamp": 1796568960964,
+            "tableY": -4.127265241392071,
+            "tableGap": 0.019999999999999574
+          },
+          "pixels": {
+            "width": 390,
+            "height": 400,
+            "coverage": 0.6888461538461539,
+            "bbox": [
+              0,
+              0.23,
+              0.9948717948717949,
+              0.995
+            ],
+            "luma": 122.80964079657547,
+            "rgb": [
+              120.29480737018426,
+              122.63011353061604,
+              125.72726595942676
+            ],
+            "p10": 55,
+            "p50": 133,
+            "p90": 190,
+            "clipped": 0
+          },
+          "canvasRect": {
+            "width": 390,
+            "height": 400
+          },
+          "copyOpacity": 1,
+          "copyTop": 112,
+          "stageHeight": 3207,
+          "scrollY": 0,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "displayFlipY": true,
+          "tablePresent": true,
+          "notchLuma": 23,
+          "clock": {
+            "hash": 1788213962,
+            "alpha": 153662,
+            "seconds": 0
+          },
+          "render": {
+            "calls": 37,
+            "triangles": 108684
+          }
+        }
+      }
+    }
+  },
+  "ok": true
+}

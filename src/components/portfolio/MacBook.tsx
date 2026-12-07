@@ -1,9 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { githubProfile } from "@/data/projects";
-import { AnalogClock } from "@/components/portfolio/AnalogClock";
-
-const KEY_ROWS = [14, 13, 13, 12, 10];
+import { createMacBookScene } from "@/components/portfolio/macbookScene";
+import { resetScrollToTop, resetScrollToTopIfIdle } from "@/lib/scroll-reset";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -14,65 +13,222 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
+/** Scroll progress where the display dive (and the dissolve) begins. */
+const HANDOFF_START = 0.62;
+/** Scroll progress where the zoom lands and the canvas is fully dissolved. */
+const CANVAS_GONE = 0.85;
+
 export function MacBook() {
   const stageRef = useRef<HTMLElement>(null);
-  const rigRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
+  const gradeRef = useRef<HTMLDivElement>(null);
+
+  // Runs before paint: stop the browser from restoring a previous scroll
+  // offset, then put the page at y=0 before the 3D canvas exists. Retries
+  // yield to the visitor if they have already started scrolling.
+  useLayoutEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (window.location.hash) return;
+
+    // Retries only cover the boot/layout window. If the main thread stalls
+    // (software WebGL), they are dropped instead of firing seconds later and
+    // yanking the page to the top under the visitor.
+    const deadline = performance.now() + 1200;
+    const retry = () => {
+      if (performance.now() > deadline) return;
+      resetScrollToTopIfIdle();
+    };
+
+    resetScrollToTop();
+    let first = 0;
+    let second = 0;
+    first = window.requestAnimationFrame(() => {
+      retry();
+      second = window.requestAnimationFrame(retry);
+    });
+    const timer = window.setTimeout(retry, 120);
+
+    return () => {
+      window.cancelAnimationFrame(first);
+      window.cancelAnimationFrame(second);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
-    const rig = rigRef.current;
-    if (!stage || !rig) return;
+    const host = canvasRef.current;
+    if (!stage || !host) return;
 
+    const content = document.querySelector<HTMLElement>(".page-content");
+    const gradeEl = gradeRef.current;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!window.location.hash) {
-      history.scrollRestoration = "manual";
-      window.scrollTo(0, 0);
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
     }
 
-    const apply = (progress: number) => {
+    // Reset again before and after the scene is built: the canvas/layout can
+    // change height on slower devices and trigger a late scroll adjustment.
+    // These deferred passes never override an intentional user scroll, and
+    // they expire so a stalled frame can't reset the page much later.
+    const settleDeadline = performance.now() + 1400;
+    let settleFrame = 0;
+    const settleScroll = () => {
+      if (performance.now() > settleDeadline) return;
+      resetScrollToTopIfIdle();
+      settleFrame = window.requestAnimationFrame(() => {
+        if (performance.now() <= settleDeadline) resetScrollToTopIfIdle();
+      });
+    };
+    settleScroll();
+    const settleTimer = window.setTimeout(settleScroll, 180);
+
+    let scene: ReturnType<typeof createMacBookScene> | null = null;
+    try {
+      scene = createMacBookScene(host, reduce);
+    } catch (error) {
+      // A missing WebGL context must not leave the page body invisible.
+      console.error("MacBook scene failed to initialise", error);
+    }
+
+    const applyCopy = (progress: number, passed: number) => {
       const t = clamp(progress, 0, 1);
-      const cam = smooth(t);
-      const lid = smooth(clamp((t - 0.06) / 0.88, 0, 1));
-      const glow = smooth(clamp((t - 0.4) / 0.22, 0, 1));
-      rig.style.setProperty("--rx", `${(50 - cam * 26).toFixed(2)}deg`);
-      rig.style.setProperty("--ry", `${(-14 - cam * 18).toFixed(2)}deg`);
-      rig.style.setProperty("--lid", `${(lid * 100).toFixed(2)}deg`);
-      rig.style.setProperty("--glow", glow.toFixed(3));
+      // The hero copy travels with the page instead of being pinned by the
+      // stage: shift it up by exactly the scroll distance so the wordmark and
+      // buttons scroll away naturally while the MacBook stays in place.
       if (copyRef.current) {
-        const fade = 1 - smooth(clamp(t / 0.28, 0, 1));
-        copyRef.current.style.opacity = fade.toFixed(3);
-        copyRef.current.style.pointerEvents = fade < 0.05 ? "none" : "auto";
+        copyRef.current.style.transform = `translate3d(0, ${(-passed).toFixed(2)}px, 0)`;
+        copyRef.current.style.opacity = "1";
+        copyRef.current.style.pointerEvents = passed > window.innerHeight * 0.6 ? "none" : "auto";
       }
-      if (hintRef.current) hintRef.current.style.opacity = (1 - smooth(clamp(t / 0.18, 0, 1))).toFixed(3);
+      if (hintRef.current) {
+        hintRef.current.style.opacity = (1 - smooth(clamp(t / 0.16, 0, 1))).toFixed(3);
+      }
+      // The drafting grid scrolls with the copy and fades out just below the
+      // buttons, so the squares leave together with the hero text.
+      stage.style.setProperty("--mb-shift", `${(-passed).toFixed(2)}px`);
     };
 
-    if (reduce) {
+    const showContent = () => {
+      if (!content) return;
+      content.style.opacity = "1";
+      content.style.transform = "";
+      content.style.pointerEvents = "auto";
+      content.removeAttribute("inert");
+      content.removeAttribute("data-handoff");
+      content.setAttribute("data-revealed", "true");
+    };
+
+    if (reduce || !scene) {
       stage.dataset.static = "true";
-      apply(1);
-      return;
+      applyCopy(0, 0);
+      host.style.opacity = scene ? "1" : "0";
+      if (gradeEl) {
+        gradeEl.style.opacity = "0";
+        gradeEl.style.visibility = "hidden";
+      }
+      showContent();
+      return () => {
+        if (settleFrame) window.cancelAnimationFrame(settleFrame);
+        window.clearTimeout(settleTimer);
+        scene?.dispose();
+      };
     }
 
-    apply(0);
-    let frame = 0;
+    const activeScene = scene;
+    let revealFrame = 0;
+
+    const syncReveal = (progress: number) => {
+      if (!content) return;
+
+      const t = clamp(progress, 0, 1);
+
+      // The dissolve traces the zoom exactly: it starts on the first frame of
+      // the display dive and reaches zero on the frame the camera lands on the
+      // glass, so the laptop never lingers past its own zoom or cuts away.
+      const canvasFade = smooth(clamp((t - HANDOFF_START) / (CANVAS_GONE - HANDOFF_START), 0, 1));
+      // The page itself arrives over a slightly longer window so it is fully
+      // opaque exactly when its top edge reaches the top of the viewport.
+      const handoff = clamp((t - HANDOFF_START) / (1 - HANDOFF_START), 0, 1);
+      const eased = smooth(handoff);
+
+      // Let the page scroll up into place instead of parking it at the top:
+      // a small extra offset keeps the first section rising as it fades in,
+      // then resolves to its natural position at progress 1 (no jump, no gap).
+      const slide = (1 - eased) * window.innerHeight * 0.12;
+
+      content.style.opacity = eased.toFixed(3);
+      content.style.transform = handoff > 0 ? `translate3d(0, ${slide.toFixed(2)}px, 0)` : "";
+      content.style.pointerEvents = eased >= 0.999 ? "auto" : "none";
+      content.toggleAttribute("inert", eased < 0.999);
+      content.setAttribute("data-revealed", eased >= 0.999 ? "true" : "false");
+
+      // Force the About reveals on while the page rises over the dissolving
+      // canvas, so the crossfade never lands on empty spacing. Only About is
+      // forced: sections below keep their own observers and still animate.
+      if (handoff > 0) {
+        content.setAttribute("data-handoff", "true");
+      } else {
+        content.removeAttribute("data-handoff");
+      }
+
+      // Colour grade: a cool, darkened scrim with a light desaturation sits
+      // over the incoming page and resolves as the content settles, so the
+      // takeover feels graded rather than a flat opacity fade.
+      if (gradeEl) {
+        const grade = Math.sin(Math.PI * handoff) * 0.62;
+        gradeEl.style.opacity = grade.toFixed(3);
+        gradeEl.style.visibility = grade > 0.002 ? "visible" : "hidden";
+      }
+
+      host.style.opacity = (1 - canvasFade).toFixed(3);
+      // Once the dissolve is complete the laptop must be truly gone: hiding
+      // the host also stops the colour-grade scrim's backdrop filter from
+      // sampling the (now transparent) WebGL layer and leaving a ghost clock.
+      host.style.visibility = canvasFade >= 0.999 ? "hidden" : "";
+    };
+
     const measure = () => {
       const rect = stage.getBoundingClientRect();
-      const total = stage.offsetHeight - window.innerHeight;
-      const passed = clamp(-rect.top, 0, Math.max(total, 1));
-      apply(total > 0 ? passed / total : 0);
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
+      const total = Math.max(1, stage.offsetHeight - window.innerHeight);
+      const passed = clamp(-rect.top, 0, total);
+      const progress = passed / total;
+      activeScene.setProgress(progress);
+      applyCopy(progress, passed);
+      syncReveal(progress);
+      revealFrame = window.requestAnimationFrame(measure);
     };
     measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(revealFrame);
+      if (settleFrame) window.cancelAnimationFrame(settleFrame);
+      window.clearTimeout(settleTimer);
+      activeScene.dispose();
+      host.style.opacity = "";
+      host.style.visibility = "";
+      stage.style.removeProperty("--mb-shift");
+      if (copyRef.current) {
+        copyRef.current.style.transform = "";
+        copyRef.current.style.opacity = "";
+        copyRef.current.style.pointerEvents = "";
+      }
+      if (gradeEl) {
+        gradeEl.style.opacity = "";
+        gradeEl.style.visibility = "";
+      }
+      if (content) {
+        content.style.opacity = "";
+        content.style.transform = "";
+        content.style.pointerEvents = "";
+        content.removeAttribute("inert");
+        content.removeAttribute("data-handoff");
+        content.removeAttribute("data-revealed");
+      }
     };
   }, []);
 
@@ -80,7 +236,9 @@ export function MacBook() {
     <section id="home" ref={stageRef} className="mb-stage" aria-label="MacBook opening">
       <div className="mb-sticky">
         <div ref={copyRef} className="mb-copy">
-          <p className="font-mono text-xs tracking-wide text-accent">Electrical Engineering · CityUHK</p>
+          <p className="font-mono text-xs tracking-wide text-accent">
+            Electrical Engineering · CityUHK
+          </p>
           <h1 className="display mt-3 text-fg">Tim Yau Cheng</h1>
           <p className="mt-4 max-w-xl text-sm leading-normal text-muted sm:text-base">
             Undergraduate at City University of Hong Kong and a junior member of CityU&nbsp;UR, the
@@ -91,54 +249,27 @@ export function MacBook() {
             <a href="#projects" className="press primary-action">
               View projects
             </a>
-            <a href={githubProfile} target="_blank" rel="noreferrer noopener" className="press secondary-action">
+            <a
+              href={githubProfile}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="press secondary-action"
+            >
               GitHub
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           </div>
+          <p ref={hintRef} className="mb-hint">
+            Scroll
+          </p>
         </div>
 
         <div className="mb-scene">
-          <div ref={rigRef} className="mb-rig">
-            <div className="mb-base">
-              <div className="mb-deck">
-                <div className="mb-keys" aria-hidden="true">
-                  {KEY_ROWS.map((count, row) => (
-                    <div className="mb-key-row" key={row}>
-                      {Array.from({ length: count }, (_, key) => (
-                        <span
-                          key={key}
-                          className={row === KEY_ROWS.length - 1 && key === 4 ? "mb-key mb-key-space" : "mb-key"}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                <div className="mb-trackpad" />
-              </div>
-            </div>
-            <div className="mb-lid">
-              <div className="mb-shell" />
-              <div className="mb-bezel">
-                <div className="mb-notch" />
-                <div className="mb-screen">
-                  <div className="mb-titlebar">
-                    <span className="mb-mark" aria-hidden="true" />
-                    <span>Timer</span>
-                  </div>
-                  <div className="mb-app">
-                    <AnalogClock variant="screen" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="mb-shadow" aria-hidden="true" />
+          <div ref={canvasRef} className="mb-canvas" aria-hidden="true" />
+          <div className="mb-scene-vignette" aria-hidden="true" />
         </div>
-        <p ref={hintRef} className="mb-hint">
-          Scroll
-        </p>
       </div>
+      <div ref={gradeRef} className="mb-grade" aria-hidden="true" />
     </section>
   );
 }
