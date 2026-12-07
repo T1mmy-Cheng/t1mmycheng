@@ -1091,6 +1091,8 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
   const cameraTarget = new THREE.Vector3();
   const chassisBounds = new THREE.Box3();
   let aspect = 1;
+  let lockedTargetScale = 0;
+  let introTargetScaleLocked = false;
 
   function apply(progress: number) {
     const t = clamp01(progress);
@@ -1108,6 +1110,12 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
     // before the crossfade begins, not on the very last pixel of scroll.
     const spin = easeInOutCubic(clamp01((t - spinStart) / (0.62 - spinStart)));
     const zoom = reducedMotion ? 0 : smoothstep(clamp01((t - 0.62) / 0.23));
+
+    // Reset the locked intro scale when scrolling back before the intro phase.
+    if (t < INTRO_END * 0.5) {
+      introTargetScaleLocked = false;
+      lockedTargetScale = 0;
+    }
 
     // One continuous product reveal: a 180 degree turntable spin while the
     // lid opens to 112 degrees, both finishing together. The laptop starts
@@ -1192,36 +1200,45 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
 
     // Laptop intro: the camera holds the opening framing while the canvas is
     // scaled up until the closed MacBook covers about 60% of the page width.
-    // The extra scale eases back out through the spin, so the turntable reveal
-    // still lands on the same framing as before. The canvas is scaled (not
-    // cropped) so no hard edge cuts the lid as it grows.
+    // The extra scale eases in during the intro (0–0.16), then eases back out
+    // through the spin (0.16–0.62), so the turntable reveal lands on the same
+    // framing as before. The canvas is scaled (not cropped) so no hard edge
+    // cuts the lid as it grows.
     const introWeight = intro * (1 - spin);
     let introScale = 1;
     if (introWeight > 0.001 && zoom <= 0.001) {
-      let minX = Infinity;
-      let maxX = -Infinity;
-      const corner = new THREE.Vector3();
-      for (let ix = 0; ix < 2; ix += 1) {
-        for (let iy = 0; iy < 2; iy += 1) {
-          for (let iz = 0; iz < 2; iz += 1) {
-            corner
-              .set(
-                ix ? chassisBounds.max.x : chassisBounds.min.x,
-                iy ? chassisBounds.max.y : chassisBounds.min.y,
-                iz ? chassisBounds.max.z : chassisBounds.min.z,
-              )
-              .project(camera);
-            minX = Math.min(minX, corner.x);
-            maxX = Math.max(maxX, corner.x);
+      // Measure the laptop's projected width at the START of the intro (first
+      // frame where intro > 0) and lock it. The initial pose is fixed
+      // (rx=62, ry=-180), so this gives a stable target for the entire
+      // ease-in + ease-out arc.
+      if (!introTargetScaleLocked && intro > 0) {
+        let minX = Infinity;
+        let maxX = -Infinity;
+        const corner = new THREE.Vector3();
+        for (let ix = 0; ix < 2; ix += 1) {
+          for (let iy = 0; iy < 2; iy += 1) {
+            for (let iz = 0; iz < 2; iz += 1) {
+              corner
+                .set(
+                  ix ? chassisBounds.max.x : chassisBounds.min.x,
+                  iy ? chassisBounds.max.y : chassisBounds.min.y,
+                  iz ? chassisBounds.max.z : chassisBounds.min.z,
+                )
+                .project(camera);
+              minX = Math.min(minX, corner.x);
+              maxX = Math.max(maxX, corner.x);
+            }
           }
         }
+        const projectedWidth = (maxX - minX) * 0.5 * host.clientWidth;
+        const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+        lockedTargetScale = Math.min(
+          2.6,
+          Math.max(1, (INTRO_COVERAGE * viewportWidth) / Math.max(1, projectedWidth)),
+        );
+        introTargetScaleLocked = true;
       }
-      const projectedWidth = (maxX - minX) * 0.5 * host.clientWidth;
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const targetScale = Math.min(
-        2.6,
-        Math.max(1, (INTRO_COVERAGE * viewportWidth) / Math.max(1, projectedWidth)),
-      );
+      const targetScale = lockedTargetScale > 0 ? lockedTargetScale : 1;
       introScale = 1 + (targetScale - 1) * introWeight;
     }
 
@@ -1260,17 +1277,29 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
       } else if (rect.width > 0 && rect.height > 0) {
         const coverScale = Math.max(viewportWidth / rect.width, viewportHeight / rect.height);
         const scale = 1 + (coverScale - 1) * zoom;
-        const translateX = (viewportWidth / 2 - (rect.left + rect.width / 2)) * zoom;
-        // Landscape crops a little off the display's height to reach the side
-        // edges (handled by the camera framing above); keep the canvas itself
-        // centred so it always covers the viewport.
-        const translateY = (viewportHeight / 2 - (rect.top + rect.height / 2)) * zoom;
+        // Only apply viewport-centering translation once zoom is large enough
+        // to matter; at tiny zoom this keeps the transform continuous with the
+        // intro branch (which uses a pure scale around the scene center).
+        const translationThreshold = 0.01;
+        const translateX =
+          zoom > translationThreshold
+            ? (viewportWidth / 2 - (rect.left + rect.width / 2)) * zoom
+            : 0;
+        const translateY =
+          zoom > translationThreshold
+            ? (viewportHeight / 2 - (rect.top + rect.height / 2)) * zoom
+            : 0;
         host.style.transform = `translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
         host.style.zIndex = "35";
 
         // Render the upscaled canvas at extra resolution so the full-bleed
-        // display stays crisp instead of being a magnified low-res bitmap.
-        const targetRatio = Math.min(2, basePixelRatio * coverScale * zoom);
+        // display stays crisp. Interpolate pixel ratio from basePixelRatio
+        // (at zoom=0) to basePixelRatio * coverScale (at zoom=1), never below
+        // basePixelRatio.
+        const targetRatio = Math.min(
+          2,
+          Math.max(basePixelRatio, basePixelRatio * (1 + (coverScale - 1) * zoom)),
+        );
         if (Math.abs(targetRatio - pixelRatio) > 0.01) {
           pixelRatio = targetRatio;
           renderer.setPixelRatio(pixelRatio);

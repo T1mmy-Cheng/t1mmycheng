@@ -1,11 +1,11 @@
 import { i as __toESM } from "../_runtime.mjs";
 import { q as require_react, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as CodeXml, i as Cpu, o as CircuitBoard, r as Menu, s as ArrowUpRight, t as X } from "../_libs/lucide-react.mjs";
-import { n as resetScrollToTop, r as resetScrollToTopIfIdle } from "./router-BRLwuaJ2.mjs";
+import { n as resetScrollToTop, r as resetScrollToTopIfIdle } from "./router-B6FVvG3l.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { C as Quaternion, D as Shape, E as Scene, O as ShapeGeometry, S as PointLight, T as SRGBColorSpace, _ as MeshPhysicalMaterial, a as AmbientLight, b as PerspectiveCamera, c as CircleGeometry, d as ExtrudeGeometry, f as Group, g as MeshBasicMaterial, h as Mesh, i as WebGLRenderer, k as Vector3, l as CylinderGeometry, m as MathUtils, n as RoomEnvironment, o as Box3, p as InstancedMesh, r as PMREMGenerator, s as CanvasTexture, t as RoundedBoxGeometry, u as DirectionalLight, v as MeshStandardMaterial, w as RepeatWrapping, x as PlaneGeometry, y as Object3D } from "../_libs/three.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-gzYzmRsx.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-B02qispv.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var githubProfile = "https://github.com/T1mmy-Cheng";
@@ -1101,6 +1101,8 @@ function createMacBookScene(host, reducedMotion = false) {
 	const cameraTarget = new Vector3();
 	const chassisBounds = new Box3();
 	let aspect = 1;
+	let lockedTargetScale = 0;
+	let introTargetScaleLocked = false;
 	function apply(progress) {
 		const t = clamp01(progress);
 		const laptop = laptopViewport();
@@ -1108,6 +1110,10 @@ function createMacBookScene(host, reducedMotion = false) {
 		const spinStart = laptop ? INTRO_END : 0;
 		const spin = easeInOutCubic(clamp01((t - spinStart) / (.62 - spinStart)));
 		const zoom = reducedMotion ? 0 : smoothstep(clamp01((t - .62) / .23));
+		if (t < INTRO_END * .5) {
+			introTargetScaleLocked = false;
+			lockedTargetScale = 0;
+		}
 		const rx = 62 - 62 * spin;
 		const ry = -180 + 180 * spin;
 		const rz = 0;
@@ -1159,17 +1165,21 @@ function createMacBookScene(host, reducedMotion = false) {
 		const introWeight = intro * (1 - spin);
 		let introScale = 1;
 		if (introWeight > .001 && zoom <= .001) {
-			let minX = Infinity;
-			let maxX = -Infinity;
-			const corner = new Vector3();
-			for (let ix = 0; ix < 2; ix += 1) for (let iy = 0; iy < 2; iy += 1) for (let iz = 0; iz < 2; iz += 1) {
-				corner.set(ix ? chassisBounds.max.x : chassisBounds.min.x, iy ? chassisBounds.max.y : chassisBounds.min.y, iz ? chassisBounds.max.z : chassisBounds.min.z).project(camera);
-				minX = Math.min(minX, corner.x);
-				maxX = Math.max(maxX, corner.x);
+			if (!introTargetScaleLocked && intro > 0) {
+				let minX = Infinity;
+				let maxX = -Infinity;
+				const corner = new Vector3();
+				for (let ix = 0; ix < 2; ix += 1) for (let iy = 0; iy < 2; iy += 1) for (let iz = 0; iz < 2; iz += 1) {
+					corner.set(ix ? chassisBounds.max.x : chassisBounds.min.x, iy ? chassisBounds.max.y : chassisBounds.min.y, iz ? chassisBounds.max.z : chassisBounds.min.z).project(camera);
+					minX = Math.min(minX, corner.x);
+					maxX = Math.max(maxX, corner.x);
+				}
+				const projectedWidth = (maxX - minX) * .5 * host.clientWidth;
+				const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+				lockedTargetScale = Math.min(2.6, Math.max(1, INTRO_COVERAGE * viewportWidth / Math.max(1, projectedWidth)));
+				introTargetScaleLocked = true;
 			}
-			const projectedWidth = (maxX - minX) * .5 * host.clientWidth;
-			const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-			introScale = 1 + (Math.min(2.6, Math.max(1, INTRO_COVERAGE * viewportWidth / Math.max(1, projectedWidth))) - 1) * introWeight;
+			introScale = 1 + ((lockedTargetScale > 0 ? lockedTargetScale : 1) - 1) * introWeight;
 		}
 		const sceneHost = host.parentElement;
 		if (!reducedMotion && sceneHost) {
@@ -1196,11 +1206,12 @@ function createMacBookScene(host, reducedMotion = false) {
 			} else if (rect.width > 0 && rect.height > 0) {
 				const coverScale = Math.max(viewportWidth / rect.width, viewportHeight / rect.height);
 				const scale = 1 + (coverScale - 1) * zoom;
-				const translateX = (viewportWidth / 2 - (rect.left + rect.width / 2)) * zoom;
-				const translateY = (viewportHeight / 2 - (rect.top + rect.height / 2)) * zoom;
+				const translationThreshold = .01;
+				const translateX = zoom > translationThreshold ? (viewportWidth / 2 - (rect.left + rect.width / 2)) * zoom : 0;
+				const translateY = zoom > translationThreshold ? (viewportHeight / 2 - (rect.top + rect.height / 2)) * zoom : 0;
 				host.style.transform = `translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
 				host.style.zIndex = "35";
-				const targetRatio = Math.min(2, basePixelRatio * coverScale * zoom);
+				const targetRatio = Math.min(2, Math.max(basePixelRatio, basePixelRatio * (1 + (coverScale - 1) * zoom)));
 				if (Math.abs(targetRatio - pixelRatio) > .01) {
 					pixelRatio = targetRatio;
 					renderer.setPixelRatio(pixelRatio);
