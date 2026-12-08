@@ -1,22 +1,22 @@
 # Timmy Cheng (`t1mmycheng`)
 
-Personal website and interactive portfolio introducing **Timmy Cheng**—built with **React 19**, **Three.js**, **TanStack Start**, and **Tailwind CSS v4**[cite: 3].
+Personal website and interactive portfolio introducing **Timmy Cheng**—built with **React 19**, **Three.js**, **TanStack Start**, and **Tailwind CSS v4**.
 
 ## Highlights
 
-* **Interactive 3D Experience:** Custom 3D scenes and device mockups powered by Three.js (including an interactive MacBook clock/timer display with light and dark theme support)[cite: 1, 3].
-* **Personal Introduction & Showcase:** Highlights background, projects, technical skills, and interactive widgets[cite: 3].
-* **Modern Full-Stack Architecture:** Built on TanStack Start, TanStack Router, and TanStack Query with Nitro and Vercel deployment support[cite: 3, 4].
-* **Built-in Persistence & Auth:** Backed by Kysely, PGlite / PostgreSQL, and Better Auth for dynamic content and protected routes[cite: 3].
+* **Interactive 3D Experience:** Custom 3D scenes and device mockups powered by Three.js (including an interactive MacBook clock/timer display with light and dark theme support).
+* **Personal Introduction & Showcase:** Highlights background, projects, technical skills, and interactive widgets.
+* **Modern Full-Stack Architecture:** Built on TanStack Start, TanStack Router, and TanStack Query with Nitro and Vercel deployment support.
+* **Built-in Persistence & Auth:** Backed by Kysely, PGlite / PostgreSQL, and Better Auth for dynamic content and protected routes.
 
 ## Tech Stack
 
-* **Frontend & UI:** React 19, TypeScript, Tailwind CSS v4, Radix UI, Lucide React, Recharts, Sonner, Zustand[cite: 3]
-* **3D Graphics:** Three.js (`three`, `@types/three`)[cite: 3]
-* **Routing & Data:** TanStack Start, TanStack Router, TanStack Query, TanStack Table[cite: 3]
-* **Database & Auth:** Kysely, PGlite (`@electric-sql/pglite`), PostgreSQL (`pg`), Better Auth, `jose`[cite: 3]
-* **Build & Deployment:** Vite, Nitro, Vercel (`vercel.json`)[cite: 3, 4]
-* **Testing & Tooling:** Node Test Runner (`node --test`), Playwright, ESLint, Prettier[cite: 3]
+* **Frontend & UI:** React 19, TypeScript, Tailwind CSS v4, Radix UI, Lucide React, Recharts, Sonner, Zustand
+* **3D Graphics:** Three.js (`three`, `@types/three`)
+* **Routing & Data:** TanStack Start, TanStack Router, TanStack Query, TanStack Table
+* **Database & Auth:** Kysely, PGlite (`@electric-sql/pglite`), PostgreSQL (`pg`), Better Auth, `jose`
+* **Build & Deployment:** Vite, Nitro, Vercel (`vercel.json`)
+* **Testing & Tooling:** Node Test Runner (`node --test`), Playwright, ESLint, Prettier
 
 ## Project Structure
 
@@ -31,7 +31,7 @@ Personal website and interactive portfolio introducing **Timmy Cheng**—built w
 ├── tsconfig.json     # TypeScript configuration
 ├── vercel.json       # Vercel deployment configuration
 └── vite.config.ts    # Vite configuration
-```[cite: 3, 4]
+```
 
 ## Getting Started
 
@@ -44,7 +44,7 @@ Personal website and interactive portfolio introducing **Timmy Cheng**—built w
 
 ```bash
 npm install
-```[cite: 3]
+```
 
 ### Local Development
 
@@ -52,7 +52,7 @@ Start the development server on `http://localhost:8080`:
 
 ```bash
 npm run dev
-```[cite: 3]
+```
 
 ## Available Scripts
 
@@ -66,7 +66,7 @@ npm run dev
 | `npm run check:auth` | Verify authentication configuration invariants |
 | `npm test` | Run unit tests for scripts and core libraries |
 | `npm run lint` | Lint the codebase with ESLint |
-| `npm run format` | Format code with Prettier |[cite: 3]
+| `npm run format` | Format code with Prettier |
 
 ## License
 
