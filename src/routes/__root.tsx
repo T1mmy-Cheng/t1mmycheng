@@ -3,8 +3,14 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import appCss from "../styles.css?url";
+import { initTheme } from "@/lib/theme";
 
 const APP_NAME = "Tim Yau Cheng";
+
+// Initialize theme immediately on client
+if (typeof window !== "undefined") {
+  initTheme();
+}
 
 export const Route = createRootRoute({
   head: () => ({

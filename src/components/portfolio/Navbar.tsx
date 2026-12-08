@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import { githubProfile } from "@/data/projects";
 import { cn } from "@/lib/cn";
+import { getCurrentMode, cycleTheme, onThemeChange } from "@/lib/theme";
 
 const sections = [
   { id: "home", label: "Home" },
@@ -12,6 +13,11 @@ const sections = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const [themeMode, setThemeMode] = useState(() => getCurrentMode());
+
+  useEffect(() => {
+    return onThemeChange(() => setThemeMode(getCurrentMode()));
+  }, []);
 
   useEffect(() => {
     const nodes = sections
@@ -46,6 +52,24 @@ export function Navbar() {
     };
   }, []);
 
+  const getThemeIcon = (mode: ReturnType<typeof getCurrentMode>) => {
+    switch (mode) {
+      case "light":
+        return <Sun className="size-5" aria-hidden="true" />;
+      case "dark":
+        return <Moon className="size-5" aria-hidden="true" />;
+    }
+  };
+
+  const getThemeLabel = (mode: ReturnType<typeof getCurrentMode>) => {
+    switch (mode) {
+      case "light":
+        return "Light mode";
+      case "dark":
+        return "Dark mode";
+    }
+  };
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
@@ -76,20 +100,31 @@ export function Navbar() {
             GitHub
           </a>
         </nav>
-        <button
-          type="button"
-          className="press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          {open ? (
-            <X className="size-5" aria-hidden="true" />
-          ) : (
-            <Menu className="size-5" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg hover:bg-raised transition-colors"
+            aria-label={`Theme: ${getThemeLabel(themeMode)}. Click to cycle.`}
+            onClick={cycleTheme}
+            title={`Theme: ${getThemeLabel(themeMode)}`}
+          >
+            {getThemeIcon(themeMode)}
+          </button>
+          <button
+            type="button"
+            className="press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+            {open ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
       <div id="mobile-nav" className="mobile-nav md:hidden" data-open={open ? "true" : "false"}>
         <div inert={!open}>

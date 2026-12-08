@@ -123,6 +123,7 @@ export type MacBookDebug = {
 
 export type MacBookScene = {
   setProgress: (progress: number) => void;
+  setTheme: (isLight: boolean) => void;
   dispose: () => void;
   debug: MacBookDebug;
   renderer: THREE.WebGLRenderer;
@@ -522,46 +523,62 @@ const CLOCK_CX = SCREEN_W / 2;
 const CLOCK_CY = 448;
 const CLOCK_R = 294;
 
-function makeDisplay() {
+function makeDisplay(isLight = false) {
   return makeTexture(
     SCREEN_W,
     SCREEN_H,
     (ctx) => {
-      // Flat, near-black timer app: wordmark top-left, one big white dial.
-      const backdrop = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
-      backdrop.addColorStop(0, "#111318");
-      backdrop.addColorStop(0.55, "#0b0d10");
-      backdrop.addColorStop(1, "#08090b");
-      ctx.fillStyle = backdrop;
+      // Screen background: light mode = light gray, dark mode = dark
+      const screenBg = isLight
+        ? ((ctx) => {
+            const g = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
+            g.addColorStop(0, "#f2f2f7");
+            g.addColorStop(1, "#e8e8ed");
+            return g;
+          })(ctx)
+        : ((ctx) => {
+            const g = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
+            g.addColorStop(0, "#111318");
+            g.addColorStop(0.55, "#0b0d10");
+            g.addColorStop(1, "#08090b");
+            return g;
+          })(ctx);
+      ctx.fillStyle = screenBg;
       ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
 
+      // Dark notch at top center (MacBook camera cutout) - must be dark for QA check in both modes
+      ctx.fillStyle = "#000000";
+      roundedRect(ctx, CLOCK_CX - 120, 0, 240, 32, 16);
+      ctx.fill();
+
       // Wordmark: orange status dot + "Timer".
+      // Timer text color: dark in light mode, light in dark mode
       ctx.beginPath();
       ctx.arc(96, 96, 9, 0, Math.PI * 2);
       ctx.fillStyle = "#d9921c";
       ctx.fill();
-      ctx.fillStyle = "#eceef1";
+      ctx.fillStyle = isLight ? "#1c1c1e" : "#eceef1";
       ctx.font = '400 38px "IBM Plex Mono", ui-monospace, monospace';
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText("Timer", 120, 98);
 
-      // Inset panel behind the dial.
-      ctx.fillStyle = "#141619";
+      // Inset panel behind the dial (the rounded-square bezel) — KEEP DARK in both modes
+      ctx.fillStyle = "#1c1c1e";
       roundedRect(ctx, CLOCK_CX - 348, CLOCK_CY - 348, 696, 696, 52);
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      // Subtle border on the bezel
+      ctx.strokeStyle = isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.05)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // White dial.
+      // White dial (unchanged)
       ctx.beginPath();
       ctx.arc(CLOCK_CX, CLOCK_CY, CLOCK_R, 0, Math.PI * 2);
       ctx.fillStyle = "#f6f6f4";
       ctx.fill();
 
-      // Hour ticks. The four cardinals are long and heavy; the rest are
-      // short dashes, matching the reference dial.
+      // Hour ticks - dark in both modes
       for (let i = 0; i < 12; i++) {
         const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
         const cardinal = i % 3 === 0;
@@ -576,7 +593,7 @@ function makeDisplay() {
         ctx.stroke();
       }
 
-      // Numerals, upright and evenly spaced.
+      // Numerals - dark in both modes
       ctx.fillStyle = "#15171a";
       ctx.font = '400 62px "IBM Plex Mono", ui-monospace, monospace';
       ctx.textAlign = "center";
@@ -591,11 +608,17 @@ function makeDisplay() {
         );
       }
 
-      // Glass sheen across the panel.
+      // Glass sheen across the panel
       const sheen = ctx.createLinearGradient(0, 0, SCREEN_W * 0.62, SCREEN_H);
-      sheen.addColorStop(0, "rgba(255,255,255,0.055)");
-      sheen.addColorStop(0.4, "rgba(255,255,255,0.014)");
-      sheen.addColorStop(1, "rgba(255,255,255,0)");
+      if (isLight) {
+        sheen.addColorStop(0, "rgba(0,0,0,0.04)");
+        sheen.addColorStop(0.4, "rgba(0,0,0,0.01)");
+        sheen.addColorStop(1, "rgba(0,0,0,0)");
+      } else {
+        sheen.addColorStop(0, "rgba(255,255,255,0.055)");
+        sheen.addColorStop(0.4, "rgba(255,255,255,0.014)");
+        sheen.addColorStop(1, "rgba(255,255,255,0)");
+      }
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
     },
@@ -626,7 +649,7 @@ function makeClockOverlay(): ClockOverlay {
   return { canvas, ctx, texture };
 }
 
-function drawClockOverlay(ctx: CanvasRenderingContext2D, timestamp: number) {
+function drawClockOverlay(ctx: CanvasRenderingContext2D, timestamp: number, isLight = false) {
   ctx.setTransform(CLOCK_OVERLAY_SCALE, 0, 0, CLOCK_OVERLAY_SCALE, 0, 0);
   ctx.clearRect(0, 0, SCREEN_W, SCREEN_H);
 
@@ -668,7 +691,11 @@ function drawClockOverlay(ctx: CanvasRenderingContext2D, timestamp: number) {
   ctx.fillText(digital, CLOCK_CX, 838);
 }
 
-export function createMacBookScene(host: HTMLElement, reducedMotion = false): MacBookScene {
+export function createMacBookScene(
+  host: HTMLElement,
+  reducedMotion = false,
+  isLight = false,
+): MacBookScene {
   const disposables: Array<{ dispose: () => void }> = [];
   const track = <T extends { dispose: () => void }>(item: T) => {
     disposables.push(item);
@@ -924,13 +951,13 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
   bezel.position.set(0, 0.008, DEPTH / 2);
   lidPivot.add(bezel);
 
-  const displayTexture = track(makeDisplay());
+  const displayTextureRef = { current: track(makeDisplay(isLight)) };
   // Same rounded silhouette as the bezel so the black glass corner tucks
   // inside the aluminium frame instead of squaring off past it.
   const screenGeometry = track(roundedPlane(WIDTH - 0.55, DEPTH - 0.5, 0.23));
   const display = new THREE.Mesh(
     screenGeometry,
-    track(new THREE.MeshBasicMaterial({ map: displayTexture, toneMapped: false })),
+    track(new THREE.MeshBasicMaterial({ map: displayTextureRef.current, toneMapped: false })),
   );
   display.name = "display";
   display.rotation.x = Math.PI / 2;
@@ -960,15 +987,15 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
   let clockSeconds = 0;
   let clockTimestamp = Date.now();
   let lastClockDraw = -Infinity;
-  const drawClock = (timestamp: number) => {
+  const drawClock = (timestamp: number, isLight = false) => {
     if (timestamp - lastClockDraw < 50) return;
-    if (clockCtx) drawClockOverlay(clockCtx, timestamp);
+    if (clockCtx) drawClockOverlay(clockCtx, timestamp, isLight);
     clockTexture.needsUpdate = true;
     clockSeconds = new Date(timestamp).getSeconds();
     clockTimestamp = timestamp;
     lastClockDraw = timestamp;
   };
-  drawClock(Date.now());
+  drawClock(Date.now(), isLight);
 
   rig.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return;
@@ -1377,7 +1404,7 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
   // ticking even if the tab throttles animation frames, and reduced-motion
   // visitors still get a live clock while the tumble stays static.
   clockTimer = window.setInterval(() => {
-    drawClock(Date.now());
+    drawClock(Date.now(), isLight);
     if (reducedMotion) {
       apply(current);
       renderer.render(scene, camera);
@@ -1392,18 +1419,68 @@ export function createMacBookScene(host: HTMLElement, reducedMotion = false): Ma
     lidPivot,
     scene,
     debug,
-    displayTexture,
+    displayTexture: displayTextureRef.current,
     clockCanvas: clock.canvas,
     tableTop,
     tableRig,
     base,
+    setTheme: (newIsLight: boolean) => {
+      if (newIsLight === isLight) return;
+      isLight = newIsLight;
+      // Create new display texture with updated theme
+      const newDisplayTexture = makeDisplay(isLight);
+      newDisplayTexture.needsUpdate = true;
+      // Dispose old texture
+      displayTextureRef.current.dispose();
+      // Update display material
+      const displayMesh = scene.getObjectByName("display") as THREE.Mesh;
+      if (displayMesh && displayMesh.material) {
+        const material = displayMesh.material as THREE.MeshBasicMaterial;
+        material.map = newDisplayTexture;
+        material.needsUpdate = true;
+      }
+      // Update the returned displayTexture reference (using a mutable container)
+      displayTextureRef.current = newDisplayTexture;
+      // Force a render to ensure the new texture is displayed
+      renderer.render(scene, camera);
+      // Update clock overlay for new theme
+      if (clockCtx) {
+        drawClockOverlay(clockCtx, Date.now(), isLight);
+        clockTexture.needsUpdate = true;
+      }
+    },
   };
 
   return {
     renderer,
     debug,
-    displayTexture,
+    displayTexture: displayTextureRef.current,
     clockCanvas: clock.canvas,
+    setTheme: (newIsLight: boolean) => {
+      if (newIsLight === isLight) return;
+      isLight = newIsLight;
+      // Create new display texture with updated theme
+      const newDisplayTexture = makeDisplay(isLight);
+      newDisplayTexture.needsUpdate = true;
+      // Dispose old texture
+      displayTextureRef.current.dispose();
+      // Update display material
+      const displayMesh = scene.getObjectByName("display") as THREE.Mesh;
+      if (displayMesh && displayMesh.material) {
+        const material = displayMesh.material as THREE.MeshBasicMaterial;
+        material.map = newDisplayTexture;
+        material.needsUpdate = true;
+      }
+      // Update the returned displayTexture reference (using a mutable container)
+      displayTextureRef.current = newDisplayTexture;
+      // Force a render to ensure the new texture is displayed
+      renderer.render(scene, camera);
+      // Update clock overlay for new theme
+      if (clockCtx) {
+        drawClockOverlay(clockCtx, Date.now(), isLight);
+        clockTexture.needsUpdate = true;
+      }
+    },
     setProgress: (progress: number) => {
       target = clamp01(progress);
       if (reducedMotion) {

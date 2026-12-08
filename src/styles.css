@@ -4,6 +4,7 @@
   --font-sans: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
+  /* Dark mode (default) */
   --color-bg: #0c0e11;
   --color-surface: #14171c;
   --color-raised: #1b1f26;
@@ -13,6 +14,19 @@
   --color-line: #2a3038;
   --color-accent: #9db4c4;
   --color-accent-fg: #0c0e11;
+}
+
+/* Light mode overrides */
+[data-theme="light"] {
+  --color-bg: #f0f1f3;
+  --color-surface: #ffffff;
+  --color-raised: #f8f9fa;
+  --color-fg: #1a1c1f;
+  --color-muted: #5c646e;
+  --color-subtle: #8b939d;
+  --color-line: #d8dce0;
+  --color-accent: #b87a16;
+  --color-accent-fg: #ffffff;
 }
 
 :root {
@@ -483,6 +497,44 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-subtle);
+}
+
+/* Light mode overrides for MacBook scene */
+[data-theme="light"] {
+  .mb-sticky::before {
+    background-image:
+      linear-gradient(to right, rgb(0 0 0 / 5%) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(0 0 0 / 5%) 1px, transparent 1px);
+  }
+
+  .mb-scene::before {
+    background:
+      radial-gradient(
+        56% 52% at 50% 34%,
+        rgb(100 110 120 / 15%),
+        rgb(140 150 160 / 5%) 58%,
+        transparent 78%
+      ),
+      radial-gradient(80% 60% at 50% 88%, rgb(184 122 22 / 3%), transparent 70%);
+  }
+
+  .mb-scene-vignette {
+    background: radial-gradient(ellipse at center, rgb(0 0 0 / 8%), transparent 70%);
+  }
+
+  .mb-grade {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(10, 12, 14, 0.12) 0%,
+        rgba(10, 12, 14, 0.06) 26%,
+        rgba(10, 12, 14, 0.02) 58%,
+        rgba(10, 12, 14, 0) 82%
+      ),
+      radial-gradient(120% 90% at 50% 0%, rgba(184, 122, 22, 0.1), transparent 62%);
+    backdrop-filter: saturate(1.1) brightness(1.02) contrast(1.02);
+    -webkit-backdrop-filter: saturate(1.1) brightness(1.02) contrast(1.02);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,732 @@
+{
+  "scroll": {
+    "fresh": 0,
+    "deep": 2500,
+    "afterReload": {
+      "y": 0,
+      "hash": "",
+      "contentVisible": "0"
+    },
+    "afterGoto": 0,
+    "errors": []
+  },
+  "transition": {
+    "samples": {
+      "0": {
+        "y": 0,
+        "progress": 0,
+        "zoom": 0,
+        "tableY": -4.127263051043385,
+        "tableGap": 0.019999999999999574,
+        "tableGroupY": -4.127263051043385,
+        "clockSeconds": 6,
+        "clockTimestamp": 1796723406264,
+        "realTimestamp": 1796723406330,
+        "hostOpacity": 1,
+        "canvas": {
+          "left": 208,
+          "top": 440.703125,
+          "right": 1072,
+          "bottom": 800,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0,
+          "top": 2240,
+          "transformY": 0,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0,
+          "visibility": "hidden"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 2240,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4232,
+        "maxScroll": 3432,
+        "overflowX": false
+      },
+      "1": {
+        "y": 2240,
+        "progress": 1,
+        "zoom": 1,
+        "tableY": -0.52,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.52,
+        "clockSeconds": 18,
+        "clockTimestamp": 1796723418065,
+        "realTimestamp": 1796723418106,
+        "hostOpacity": 0,
+        "canvas": {
+          "left": -321.89117431640625,
+          "top": -0.003631591796875,
+          "right": 1601.8910522460938,
+          "bottom": 800.0067443847656,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 1,
+          "top": 0,
+          "transformY": 0,
+          "attr": "true",
+          "inert": false,
+          "pointerEvents": "auto"
+        },
+        "grade": {
+          "opacity": 0,
+          "visibility": "hidden"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 0,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4232,
+        "maxScroll": 3432,
+        "overflowX": false
+      },
+      "0.5": {
+        "y": 1120,
+        "progress": 0.5,
+        "zoom": 0,
+        "tableY": -0.9471232975599991,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.9471232975599991,
+        "clockSeconds": 7,
+        "clockTimestamp": 1796723407929,
+        "realTimestamp": 1796723408024,
+        "hostOpacity": 1,
+        "canvas": {
+          "left": 181.17279052734375,
+          "top": 429.54693603515625,
+          "right": 1098.8271484375,
+          "bottom": 811.1561889648438,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0,
+          "top": 1120,
+          "transformY": 0,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0,
+          "visibility": "hidden"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 1120,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4232,
+        "maxScroll": 3432,
+        "overflowX": false
+      },
+      "0.7": {
+        "y": 1568,
+        "progress": 0.7,
+        "zoom": 0.27878688255116274,
+        "tableY": -0.52,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.52,
+        "clockSeconds": 9,
+        "clockTimestamp": 1796723409627,
+        "realTimestamp": 1796723409691,
+        "hostOpacity": 0.721,
+        "canvas": {
+          "left": 60.2559814453125,
+          "top": 317.8333435058594,
+          "right": 1219.7440185546875,
+          "bottom": 800.009765625,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0.114,
+          "top": 757.030029296875,
+          "transformY": 85.03,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0.381,
+          "visibility": "visible"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 757.030029296875,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4317,
+        "maxScroll": 3517,
+        "overflowX": false
+      },
+      "0.75": {
+        "y": 1680,
+        "progress": 0.75,
+        "zoom": 0.5972713076354071,
+        "tableY": -0.52,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.52,
+        "clockSeconds": 11,
+        "clockTimestamp": 1796723411282,
+        "realTimestamp": 1796723411384,
+        "hostOpacity": 0.403,
+        "canvas": {
+          "left": -108.48321533203125,
+          "top": 177.482666015625,
+          "right": 1388.4830932617188,
+          "bottom": 800.0004272460938,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0.271,
+          "top": 629.97998046875,
+          "transformY": 69.98,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0.545,
+          "visibility": "visible"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 629.97998046875,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4302,
+        "maxScroll": 3502,
+        "overflowX": false
+      },
+      "0.8": {
+        "y": 1792,
+        "progress": 0.8,
+        "zoom": 0.8787704446453523,
+        "tableY": -0.52,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.52,
+        "clockSeconds": 13,
+        "clockTimestamp": 1796723413062,
+        "realTimestamp": 1796723413183,
+        "hostOpacity": 0.121,
+        "canvas": {
+          "left": -257.65277099609375,
+          "top": 53.42010498046875,
+          "right": 1537.6528930664062,
+          "bottom": 800.0030517578125,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0.461,
+          "top": 499.7900390625,
+          "transformY": 51.79,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0.618,
+          "visibility": "visible"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 499.7900390625,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4284,
+        "maxScroll": 3484,
+        "overflowX": false
+      },
+      "0.9": {
+        "y": 2016,
+        "progress": 0.9,
+        "zoom": 1,
+        "tableY": -0.52,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.52,
+        "clockSeconds": 14,
+        "clockTimestamp": 1796723414865,
+        "realTimestamp": 1796723414889,
+        "hostOpacity": 0,
+        "canvas": {
+          "left": -321.89117431640625,
+          "top": -0.003631591796875,
+          "right": 1601.8910522460938,
+          "bottom": 800.0067443847656,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0.829,
+          "top": 240.449951171875,
+          "transformY": 16.45,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0.456,
+          "visibility": "visible"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 240.449951171875,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4248,
+        "maxScroll": 3448,
+        "overflowX": false
+      },
+      "0.95": {
+        "y": 2128,
+        "progress": 0.95,
+        "zoom": 1,
+        "tableY": -0.52,
+        "tableGap": 0.020000000000000018,
+        "tableGroupY": -0.52,
+        "clockSeconds": 16,
+        "clockTimestamp": 1796723416465,
+        "realTimestamp": 1796723416498,
+        "hostOpacity": 0,
+        "canvas": {
+          "left": -321.89117431640625,
+          "top": -0.003631591796875,
+          "right": 1601.8910522460938,
+          "bottom": 800.0067443847656,
+          "vw": 1280,
+          "vh": 800
+        },
+        "content": {
+          "opacity": 0.953,
+          "top": 116.550048828125,
+          "transformY": 4.55,
+          "attr": "false",
+          "inert": true,
+          "pointerEvents": "none"
+        },
+        "grade": {
+          "opacity": 0.249,
+          "visibility": "visible"
+        },
+        "sticky": {
+          "top": 0,
+          "height": 800
+        },
+        "nav": {
+          "top": 0,
+          "height": 65,
+          "hit": true,
+          "background": "rgb(240, 241, 243)"
+        },
+        "aboutTop": 116.550048828125,
+        "centerTag": "DIV",
+        "stageHeight": 3040,
+        "docHeight": 4236,
+        "maxScroll": 3436,
+        "overflowX": false
+      }
+    },
+    "justPast": {
+      "y": 2360,
+      "progress": 1,
+      "zoom": 1,
+      "tableY": -0.52,
+      "tableGap": 0.020000000000000018,
+      "tableGroupY": -0.52,
+      "clockSeconds": 18,
+      "clockTimestamp": 1796723418615,
+      "realTimestamp": 1796723418619,
+      "hostOpacity": 0,
+      "canvas": {
+        "left": -321.89117431640625,
+        "top": -0.003631591796875,
+        "right": 1601.8910522460938,
+        "bottom": 800.0067443847656,
+        "vw": 1280,
+        "vh": 800
+      },
+      "content": {
+        "opacity": 1,
+        "top": -120,
+        "transformY": 0,
+        "attr": "true",
+        "inert": false,
+        "pointerEvents": "auto"
+      },
+      "grade": {
+        "opacity": 0,
+        "visibility": "hidden"
+      },
+      "sticky": {
+        "top": -120,
+        "height": 800
+      },
+      "nav": {
+        "top": 0,
+        "height": 65,
+        "hit": true,
+        "background": "rgb(240, 241, 243)"
+      },
+      "aboutTop": -120,
+      "centerTag": "DIV",
+      "stageHeight": 3040,
+      "docHeight": 4232,
+      "maxScroll": 3432,
+      "overflowX": false
+    },
+    "reverseMid": {
+      "y": 1680,
+      "progress": 1,
+      "zoom": 1,
+      "tableY": -0.52,
+      "tableGap": 0.020000000000000018,
+      "tableGroupY": -0.52,
+      "clockSeconds": 18,
+      "clockTimestamp": 1796723418615,
+      "realTimestamp": 1796723439627,
+      "hostOpacity": 0.403,
+      "canvas": {
+        "left": -321.89117431640625,
+        "top": -0.003631591796875,
+        "right": 1601.8910522460938,
+        "bottom": 800.0067443847656,
+        "vw": 1280,
+        "vh": 800
+      },
+      "content": {
+        "opacity": 0.271,
+        "top": 629.97998046875,
+        "transformY": 69.98,
+        "attr": "false",
+        "inert": true,
+        "pointerEvents": "none"
+      },
+      "grade": {
+        "opacity": 0.545,
+        "visibility": "visible"
+      },
+      "sticky": {
+        "top": 0,
+        "height": 800
+      },
+      "nav": {
+        "top": 0,
+        "height": 65,
+        "hit": true,
+        "background": "rgb(240, 241, 243)"
+      },
+      "aboutTop": 629.97998046875,
+      "centerTag": "DIV",
+      "stageHeight": 3040,
+      "docHeight": 4302,
+      "maxScroll": 3502,
+      "overflowX": false
+    },
+    "reverseEnd": {
+      "y": 1120,
+      "progress": 0.5,
+      "zoom": 0,
+      "tableY": -0.9471232975599991,
+      "tableGap": 0.020000000000000018,
+      "tableGroupY": -0.9471232975599991,
+      "clockSeconds": 41,
+      "clockTimestamp": 1796723441317,
+      "realTimestamp": 1796723441366,
+      "hostOpacity": 1,
+      "canvas": {
+        "left": 181.17279052734375,
+        "top": 429.54693603515625,
+        "right": 1098.8271484375,
+        "bottom": 811.1561889648438,
+        "vw": 1280,
+        "vh": 800
+      },
+      "content": {
+        "opacity": 0,
+        "top": 1120,
+        "transformY": 0,
+        "attr": "false",
+        "inert": true,
+        "pointerEvents": "none"
+      },
+      "grade": {
+        "opacity": 0,
+        "visibility": "hidden"
+      },
+      "sticky": {
+        "top": 0,
+        "height": 800
+      },
+      "nav": {
+        "top": 0,
+        "height": 65,
+        "hit": true,
+        "background": "rgb(240, 241, 243)"
+      },
+      "aboutTop": 1120,
+      "centerTag": "DIV",
+      "stageHeight": 3040,
+      "docHeight": 4232,
+      "maxScroll": 3432,
+      "overflowX": false
+    },
+    "anchor": {
+      "y": 2978,
+      "hash": "#projects",
+      "projectsTop": 64,
+      "contentOpacity": 1
+    },
+    "stagePinned": true,
+    "zoomReachedWhilePinned": true,
+    "screenFullBleed": true,
+    "canvasCoversViewport": true,
+    "contentHiddenBeforeZoom": true,
+    "canvasFadesDuringZoom": true,
+    "colourGraded": true,
+    "contentScrollsIn": true,
+    "crossfadeBlend": true,
+    "contentFullyRevealed": true,
+    "contentStartsAtViewportTop": true,
+    "noDeadScrollGap": true,
+    "reverseCrossfade": true,
+    "reverseHiddenAndZoomedOut": true,
+    "navbarReadable": true,
+    "anchorWorks": true,
+    "tableAlwaysGrounded": true,
+    "clockLive": true,
+    "clockMatchedWallClock": true,
+    "noHorizontalOverflow": true,
+    "errors": []
+  },
+  "mobile": {
+    "crossfade": {
+      "y": 1772,
+      "progress": 0.7498942022852306,
+      "zoom": 0.5965929788141966,
+      "tableY": -0.52,
+      "tableGap": 0.020000000000000018,
+      "tableGroupY": -0.52,
+      "clockSeconds": 53,
+      "clockTimestamp": 1796723453938,
+      "realTimestamp": 1796723454030,
+      "hostOpacity": 0.403,
+      "canvas": {
+        "left": -144.12448120117188,
+        "top": 188.41244506835938,
+        "right": 534.1245422363281,
+        "bottom": 843.9987487792969,
+        "vw": 390,
+        "vh": 844
+      },
+      "content": {
+        "opacity": 0.271,
+        "top": 665.0576171875,
+        "transformY": 73.87,
+        "attr": "false",
+        "inert": true,
+        "pointerEvents": "none"
+      },
+      "grade": {
+        "opacity": 0.545,
+        "visibility": "visible"
+      },
+      "sticky": {
+        "top": 0,
+        "height": 844
+      },
+      "nav": {
+        "top": 0,
+        "height": 65,
+        "hit": true,
+        "background": "rgb(240, 241, 243)"
+      },
+      "aboutTop": 665.0576171875,
+      "centerTag": "DIV",
+      "stageHeight": 3207,
+      "docHeight": 5530,
+      "maxScroll": 4686,
+      "overflowX": false
+    },
+    "late": {
+      "y": 2127,
+      "progress": 0.9001269572577232,
+      "zoom": 1,
+      "tableY": -0.52,
+      "tableGap": 0.020000000000000018,
+      "tableGroupY": -0.52,
+      "clockSeconds": 55,
+      "clockTimestamp": 1796723455692,
+      "realTimestamp": 1796723455737,
+      "hostOpacity": 0,
+      "canvas": {
+        "left": -241.58547973632812,
+        "top": -0.00201416015625,
+        "right": 631.5855407714844,
+        "bottom": 843.9932861328125,
+        "vw": 390,
+        "vh": 844
+      },
+      "content": {
+        "opacity": 0.829,
+        "top": 253.49755859375,
+        "transformY": 17.31,
+        "attr": "false",
+        "inert": true,
+        "pointerEvents": "none"
+      },
+      "grade": {
+        "opacity": 0.456,
+        "visibility": "visible"
+      },
+      "sticky": {
+        "top": 0,
+        "height": 844
+      },
+      "nav": {
+        "top": 0,
+        "height": 65,
+        "hit": true,
+        "background": "rgb(240, 241, 243)"
+      },
+      "aboutTop": 253.49755859375,
+      "centerTag": "DIV",
+      "stageHeight": 3207,
+      "docHeight": 5474,
+      "maxScroll": 4630,
+      "overflowX": false
+    },
+    "end": {
+      "y": 2363,
+      "progress": 1,
+      "zoom": 1,
+      "tableY": -0.52,
+      "tableGap": 0.020000000000000018,
+      "tableGroupY": -0.52,
+      "clockSeconds": 57,
+      "clockTimestamp": 1796723457325,
+      "realTimestamp": 1796723457342,
+      "hostOpacity": 0,
+      "canvas": {
+        "left": -241.58547973632812,
+        "top": -0.00201416015625,
+        "right": 631.5855407714844,
+        "bottom": 843.9932861328125,
+        "vw": 390,
+        "vh": 844
+      },
+      "content": {
+        "opacity": 1,
+        "top": 0.1875,
+        "transformY": 0,
+        "attr": "true",
+        "inert": false,
+        "pointerEvents": "auto"
+      },
+      "grade": {
+        "opacity": 0,
+        "visibility": "hidden"
+      },
+      "sticky": {
+        "top": 0,
+        "height": 844
+      },
+      "nav": {
+        "top": 0,
+        "height": 65,
+        "hit": true,
+        "background": "rgb(240, 241, 243)"
+      },
+      "aboutTop": 0.1875,
+      "centerTag": "P",
+      "stageHeight": 3207,
+      "docHeight": 5457,
+      "maxScroll": 4613,
+      "overflowX": false
+    },
+    "coversAtCrossfade": true,
+    "contentHiddenBeforeEnd": true,
+    "contentScrollsIn": true,
+    "colourGraded": true,
+    "contentRevealed": true,
+    "navbarReadable": true,
+    "noHorizontalOverflow": true,
+    "errors": []
+  },
+  "reducedMotion": {
+    "contentOpacity": 1,
+    "clockTimestamp": 1796723467508,
+    "ticks": true,
+    "errors": []
+  }
+}

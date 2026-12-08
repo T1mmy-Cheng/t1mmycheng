@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { githubProfile } from "@/data/projects";
 import { createMacBookScene } from "@/components/portfolio/macbookScene";
 import { resetScrollToTop, resetScrollToTopIfIdle } from "@/lib/scroll-reset";
+import { isDarkNow, onThemeChange } from "@/lib/theme";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -87,13 +88,24 @@ export function MacBook() {
     settleScroll();
     const settleTimer = window.setTimeout(settleScroll, 180);
 
-    let scene: ReturnType<typeof createMacBookScene> | null = null;
-    try {
-      scene = createMacBookScene(host, reduce);
-    } catch (error) {
+    let isLight = !isDarkNow();
+
+    const scene = createMacBookScene(host, reduce, isLight);
+    if (!scene) {
       // A missing WebGL context must not leave the page body invisible.
-      console.error("MacBook scene failed to initialise", error);
+      return;
     }
+
+    // Update theme when it changes
+    const unsubscribeTheme = onThemeChange(() => {
+      const newIsLight = !isDarkNow();
+      if (newIsLight !== isLight) {
+        isLight = newIsLight;
+        scene.setTheme(newIsLight);
+      }
+    });
+
+    const activeScene = scene;
 
     const applyCopy = (progress: number, passed: number) => {
       const t = clamp(progress, 0, 1);
@@ -135,11 +147,10 @@ export function MacBook() {
       return () => {
         if (settleFrame) window.cancelAnimationFrame(settleFrame);
         window.clearTimeout(settleTimer);
-        scene?.dispose();
+        scene.dispose();
       };
     }
 
-    const activeScene = scene;
     let revealFrame = 0;
 
     const syncReveal = (progress: number) => {
@@ -205,10 +216,11 @@ export function MacBook() {
     measure();
 
     return () => {
+      unsubscribeTheme();
       window.cancelAnimationFrame(revealFrame);
       if (settleFrame) window.cancelAnimationFrame(settleFrame);
       window.clearTimeout(settleTimer);
-      activeScene.dispose();
+      scene.dispose();
       host.style.opacity = "";
       host.style.visibility = "";
       stage.style.removeProperty("--mb-shift");

@@ -2,7 +2,7 @@ import { i as __toESM } from "../_runtime.mjs";
 import { _ as lazyRouteComponent, b as useRouter, d as Scripts, f as HeadContent, g as Outlet, h as createRouter, p as useRouterState, q as require_react, v as createFileRoute, x as require_jsx_runtime, y as createRootRoute } from "../_libs/@tanstack/react-router+[...].mjs";
 import { n as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-B6FVvG3l.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-BgqE6UbB.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var __defProp = Object.defineProperty;
@@ -426,8 +426,71 @@ function ScrollToTop() {
 	}, [pathname, hash]);
 	return null;
 }
-var styles_default = "/assets/styles-DxSpAbC0.css";
+var styles_default = "/assets/styles-CjRVBScu.css";
+var STORAGE_KEY = "portfolio-theme";
+var MEDIA_QUERY = "(prefers-color-scheme: dark)";
+var listeners = /* @__PURE__ */ new Set();
+var currentMode = "system";
+var resolvedDark = false;
+/** Get the current stored mode (defaults to "system"). */
+function getThemeMode() {
+	if (typeof window === "undefined") return "system";
+	return localStorage.getItem(STORAGE_KEY) || "system";
+}
+/** Apply a mode: "system" | "light" | "dark". */
+function setThemeMode(mode) {
+	currentMode = mode;
+	localStorage.setItem(STORAGE_KEY, mode);
+	applyResolved(resolveDark(mode));
+	listeners.forEach((fn) => fn());
+}
+/** Resolve a mode to a boolean (true = dark). */
+function resolveDark(mode) {
+	if (mode === "dark") return true;
+	if (mode === "light") return false;
+	return window.matchMedia(MEDIA_QUERY).matches;
+}
+/** Apply the resolved dark/light state to the document. */
+function applyResolved(isDark) {
+	resolvedDark = isDark;
+	document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+}
+/** Initialize on client: read storage, apply, start watching. */
+function initTheme() {
+	if (typeof window === "undefined") return;
+	currentMode = getThemeMode();
+	applyResolved(resolveDark(currentMode));
+	const mql = window.matchMedia(MEDIA_QUERY);
+	const handler = () => {
+		if (currentMode === "system") {
+			applyResolved(mql.matches);
+			listeners.forEach((fn) => fn());
+		}
+	};
+	mql.addEventListener?.("change", handler);
+	return () => mql.removeEventListener?.("change", handler);
+}
+/** Subscribe to theme changes. */
+function onThemeChange(fn) {
+	listeners.add(fn);
+	return () => {
+		listeners.delete(fn);
+	};
+}
+/** Current resolved state. */
+function isDarkNow() {
+	return resolvedDark;
+}
+/** Current mode (not resolved). */
+function getCurrentMode() {
+	return currentMode;
+}
+/** Cycle through Light → Dark. */
+function cycleTheme() {
+	setThemeMode((isDarkNow() ? "dark" : "light") === "dark" ? "light" : "dark");
+}
 var APP_NAME = "Tim Yau Cheng";
+if (typeof window !== "undefined") initTheme();
 var Route$1 = createRootRoute({
 	head: () => ({
 		meta: [
@@ -490,7 +553,7 @@ var Route$1 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter = () => import("./routes-B02qispv.mjs");
+var $$splitComponentImporter = () => import("./routes-DBrv5Jee.mjs");
 var rootRouteChildren = { IndexRoute: createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter, "component") }).update({
 	id: "/",
 	path: "/",
@@ -506,4 +569,4 @@ function getRouter() {
 	});
 }
 //#endregion
-export { resetScrollToTop as n, resetScrollToTopIfIdle as r, router_exports as t };
+export { onThemeChange as a, isDarkNow as i, cycleTheme as n, resetScrollToTop as o, getCurrentMode as r, resetScrollToTopIfIdle as s, router_exports as t };

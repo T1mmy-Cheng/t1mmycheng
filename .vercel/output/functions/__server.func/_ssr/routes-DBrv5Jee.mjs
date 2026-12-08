@@ -1,11 +1,11 @@
 import { i as __toESM } from "../_runtime.mjs";
 import { q as require_react, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
-import { a as CodeXml, i as Cpu, o as CircuitBoard, r as Menu, s as ArrowUpRight, t as X } from "../_libs/lucide-react.mjs";
-import { n as resetScrollToTop, r as resetScrollToTopIfIdle } from "./router-B6FVvG3l.mjs";
+import { a as Menu, c as CircuitBoard, i as Moon, l as ArrowUpRight, o as Cpu, r as Sun, s as CodeXml, t as X } from "../_libs/lucide-react.mjs";
+import { a as onThemeChange, i as isDarkNow, n as cycleTheme, o as resetScrollToTop, r as getCurrentMode, s as resetScrollToTopIfIdle } from "./router-BgqE6UbB.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { C as Quaternion, D as Shape, E as Scene, O as ShapeGeometry, S as PointLight, T as SRGBColorSpace, _ as MeshPhysicalMaterial, a as AmbientLight, b as PerspectiveCamera, c as CircleGeometry, d as ExtrudeGeometry, f as Group, g as MeshBasicMaterial, h as Mesh, i as WebGLRenderer, k as Vector3, l as CylinderGeometry, m as MathUtils, n as RoomEnvironment, o as Box3, p as InstancedMesh, r as PMREMGenerator, s as CanvasTexture, t as RoundedBoxGeometry, u as DirectionalLight, v as MeshStandardMaterial, w as RepeatWrapping, x as PlaneGeometry, y as Object3D } from "../_libs/three.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-B02qispv.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-DBrv5Jee.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var githubProfile = "https://github.com/T1mmy-Cheng";
@@ -666,27 +666,37 @@ var SCREEN_H = 980;
 var CLOCK_CX = SCREEN_W / 2;
 var CLOCK_CY = 448;
 var CLOCK_R = 294;
-function makeDisplay() {
+function makeDisplay(isLight = false) {
 	return makeTexture(SCREEN_W, SCREEN_H, (ctx) => {
-		const backdrop = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
-		backdrop.addColorStop(0, "#111318");
-		backdrop.addColorStop(.55, "#0b0d10");
-		backdrop.addColorStop(1, "#08090b");
-		ctx.fillStyle = backdrop;
+		ctx.fillStyle = isLight ? ((ctx) => {
+			const g = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
+			g.addColorStop(0, "#f2f2f7");
+			g.addColorStop(1, "#e8e8ed");
+			return g;
+		})(ctx) : ((ctx) => {
+			const g = ctx.createLinearGradient(0, 0, 0, SCREEN_H);
+			g.addColorStop(0, "#111318");
+			g.addColorStop(.55, "#0b0d10");
+			g.addColorStop(1, "#08090b");
+			return g;
+		})(ctx);
 		ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+		ctx.fillStyle = "#000000";
+		roundedRect(ctx, 580, 0, 240, 32, 16);
+		ctx.fill();
 		ctx.beginPath();
 		ctx.arc(96, 96, 9, 0, Math.PI * 2);
 		ctx.fillStyle = "#d9921c";
 		ctx.fill();
-		ctx.fillStyle = "#eceef1";
+		ctx.fillStyle = isLight ? "#1c1c1e" : "#eceef1";
 		ctx.font = "400 38px \"IBM Plex Mono\", ui-monospace, monospace";
 		ctx.textAlign = "left";
 		ctx.textBaseline = "middle";
 		ctx.fillText("Timer", 120, 98);
-		ctx.fillStyle = "#141619";
+		ctx.fillStyle = "#1c1c1e";
 		roundedRect(ctx, 352, 100, 696, 696, 52);
 		ctx.fill();
-		ctx.strokeStyle = "rgba(255,255,255,0.05)";
+		ctx.strokeStyle = isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.05)";
 		ctx.lineWidth = 2;
 		ctx.stroke();
 		ctx.beginPath();
@@ -716,9 +726,15 @@ function makeDisplay() {
 			ctx.fillText(String(hour), CLOCK_CX + Math.cos(angle) * radius, CLOCK_CY + Math.sin(angle) * radius + 2);
 		}
 		const sheen = ctx.createLinearGradient(0, 0, SCREEN_W * .62, SCREEN_H);
-		sheen.addColorStop(0, "rgba(255,255,255,0.055)");
-		sheen.addColorStop(.4, "rgba(255,255,255,0.014)");
-		sheen.addColorStop(1, "rgba(255,255,255,0)");
+		if (isLight) {
+			sheen.addColorStop(0, "rgba(0,0,0,0.04)");
+			sheen.addColorStop(.4, "rgba(0,0,0,0.01)");
+			sheen.addColorStop(1, "rgba(0,0,0,0)");
+		} else {
+			sheen.addColorStop(0, "rgba(255,255,255,0.055)");
+			sheen.addColorStop(.4, "rgba(255,255,255,0.014)");
+			sheen.addColorStop(1, "rgba(255,255,255,0)");
+		}
 		ctx.fillStyle = sheen;
 		ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
 	}, true);
@@ -739,7 +755,7 @@ function makeClockOverlay() {
 		texture
 	};
 }
-function drawClockOverlay(ctx, timestamp) {
+function drawClockOverlay(ctx, timestamp, isLight = false) {
 	ctx.setTransform(CLOCK_OVERLAY_SCALE, 0, 0, CLOCK_OVERLAY_SCALE, 0, 0);
 	ctx.clearRect(0, 0, SCREEN_W, SCREEN_H);
 	const date = new Date(timestamp);
@@ -772,7 +788,7 @@ function drawClockOverlay(ctx, timestamp) {
 	ctx.textBaseline = "middle";
 	ctx.fillText(digital, CLOCK_CX, 838);
 }
-function createMacBookScene(host, reducedMotion = false) {
+function createMacBookScene(host, reducedMotion = false, isLight = false) {
 	const disposables = [];
 	const track = (item) => {
 		disposables.push(item);
@@ -960,10 +976,10 @@ function createMacBookScene(host, reducedMotion = false) {
 	const bezel = new Mesh(track(roundedSlab(11.9, 8.4, .03, .46, .012, 24)), darkMaterial);
 	bezel.position.set(0, .008, DEPTH / 2);
 	lidPivot.add(bezel);
-	const displayTexture = track(makeDisplay());
+	const displayTextureRef = { current: track(makeDisplay(isLight)) };
 	const screenGeometry = track(roundedPlane(11.45, 8, .23));
 	const display = new Mesh(screenGeometry, track(new MeshBasicMaterial({
-		map: displayTexture,
+		map: displayTextureRef.current,
 		toneMapped: false
 	})));
 	display.name = "display";
@@ -986,15 +1002,15 @@ function createMacBookScene(host, reducedMotion = false) {
 	let clockSeconds = 0;
 	let clockTimestamp = Date.now();
 	let lastClockDraw = -Infinity;
-	const drawClock = (timestamp) => {
+	const drawClock = (timestamp, isLight = false) => {
 		if (timestamp - lastClockDraw < 50) return;
-		if (clockCtx) drawClockOverlay(clockCtx, timestamp);
+		if (clockCtx) drawClockOverlay(clockCtx, timestamp, isLight);
 		clockTexture.needsUpdate = true;
 		clockSeconds = new Date(timestamp).getSeconds();
 		clockTimestamp = timestamp;
 		lastClockDraw = timestamp;
 	};
-	drawClock(Date.now());
+	drawClock(Date.now(), isLight);
 	rig.traverse((child) => {
 		if (!(child instanceof Mesh)) return;
 		const material = child.material;
@@ -1273,7 +1289,7 @@ function createMacBookScene(host, reducedMotion = false) {
 	}
 	if (!reducedMotion) frame = requestAnimationFrame(tick);
 	clockTimer = window.setInterval(() => {
-		drawClock(Date.now());
+		drawClock(Date.now(), isLight);
 		if (reducedMotion) {
 			apply(current);
 			renderer.render(scene, camera);
@@ -1287,7 +1303,7 @@ function createMacBookScene(host, reducedMotion = false) {
 		lidPivot,
 		scene,
 		debug,
-		displayTexture,
+		displayTexture: displayTextureRef.current,
 		clockCanvas: clock.canvas,
 		tableTop,
 		tableRig,
@@ -1296,8 +1312,25 @@ function createMacBookScene(host, reducedMotion = false) {
 	return {
 		renderer,
 		debug,
-		displayTexture,
+		displayTexture: displayTextureRef.current,
 		clockCanvas: clock.canvas,
+		setTheme: (newIsLight) => {
+			if (newIsLight === isLight) return;
+			isLight = newIsLight;
+			const newDisplayTexture = makeDisplay(isLight);
+			displayTextureRef.current.dispose();
+			const displayMesh = scene.getObjectByName("display");
+			if (displayMesh && displayMesh.material) {
+				const material = displayMesh.material;
+				material.map = newDisplayTexture;
+				material.needsUpdate = true;
+			}
+			displayTextureRef.current = newDisplayTexture;
+			if (clockCtx) {
+				drawClockOverlay(clockCtx, Date.now(), isLight);
+				clockTexture.needsUpdate = true;
+			}
+		},
 		setProgress: (progress) => {
 			target = clamp01(progress);
 			if (reducedMotion) {
@@ -1375,12 +1408,17 @@ function MacBook() {
 		};
 		settleScroll();
 		const settleTimer = window.setTimeout(settleScroll, 180);
-		let scene = null;
-		try {
-			scene = createMacBookScene(host, reduce);
-		} catch (error) {
-			console.error("MacBook scene failed to initialise", error);
-		}
+		let isLight = !isDarkNow();
+		const scene = createMacBookScene(host, reduce, isLight);
+		if (!scene) return;
+		const unsubscribeTheme = onThemeChange(() => {
+			const newIsLight = !isDarkNow();
+			if (newIsLight !== isLight) {
+				isLight = newIsLight;
+				scene.setTheme(newIsLight);
+			}
+		});
+		const activeScene = scene;
 		const applyCopy = (progress, passed) => {
 			const t = clamp(progress, 0, 1);
 			if (copyRef.current) {
@@ -1412,10 +1450,9 @@ function MacBook() {
 			return () => {
 				if (settleFrame) window.cancelAnimationFrame(settleFrame);
 				window.clearTimeout(settleTimer);
-				scene?.dispose();
+				scene.dispose();
 			};
 		}
-		const activeScene = scene;
 		let revealFrame = 0;
 		const syncReveal = (progress) => {
 			if (!content) return;
@@ -1451,10 +1488,11 @@ function MacBook() {
 		};
 		measure();
 		return () => {
+			unsubscribeTheme();
 			window.cancelAnimationFrame(revealFrame);
 			if (settleFrame) window.cancelAnimationFrame(settleFrame);
 			window.clearTimeout(settleTimer);
-			activeScene.dispose();
+			scene.dispose();
 			host.style.opacity = "";
 			host.style.visibility = "";
 			stage.style.removeProperty("--mb-shift");
@@ -1561,6 +1599,10 @@ var sections = [
 function Navbar() {
 	const [open, setOpen] = (0, import_react.useState)(false);
 	const [active, setActive] = (0, import_react.useState)("home");
+	const [themeMode, setThemeMode] = (0, import_react.useState)(() => getCurrentMode());
+	(0, import_react.useEffect)(() => {
+		return onThemeChange(() => setThemeMode(getCurrentMode()));
+	}, []);
 	(0, import_react.useEffect)(() => {
 		const nodes = sections.map((section) => document.getElementById(section.id)).filter((node) => node !== null);
 		const observer = new IntersectionObserver((entries) => {
@@ -1592,6 +1634,24 @@ function Navbar() {
 			window.removeEventListener("keydown", onKey);
 		};
 	}, []);
+	const getThemeIcon = (mode) => {
+		switch (mode) {
+			case "light": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, {
+				className: "size-5",
+				"aria-hidden": "true"
+			});
+			case "dark": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, {
+				className: "size-5",
+				"aria-hidden": "true"
+			});
+		}
+	};
+	const getThemeLabel = (mode) => {
+		switch (mode) {
+			case "light": return "Light mode";
+			case "dark": return "Dark mode";
+		}
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 		className: "fixed inset-x-0 top-0 z-40 border-b border-line bg-bg",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -1621,21 +1681,31 @@ function Navbar() {
 						children: "GitHub"
 					})]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					className: "press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg md:hidden",
-					"aria-expanded": open,
-					"aria-controls": "mobile-nav",
-					onClick: () => setOpen((value) => !value),
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "sr-only",
-						children: open ? "Close menu" : "Open menu"
-					}), open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-						className: "size-5",
-						"aria-hidden": "true"
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, {
-						className: "size-5",
-						"aria-hidden": "true"
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg hover:bg-raised transition-colors",
+						"aria-label": `Theme: ${getThemeLabel(themeMode)}. Click to cycle.`,
+						onClick: cycleTheme,
+						title: `Theme: ${getThemeLabel(themeMode)}`,
+						children: getThemeIcon(themeMode)
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg md:hidden",
+						"aria-expanded": open,
+						"aria-controls": "mobile-nav",
+						onClick: () => setOpen((value) => !value),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "sr-only",
+							children: open ? "Close menu" : "Open menu"
+						}), open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+							className: "size-5",
+							"aria-hidden": "true"
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, {
+							className: "size-5",
+							"aria-hidden": "true"
+						})]
 					})]
 				})
 			]
