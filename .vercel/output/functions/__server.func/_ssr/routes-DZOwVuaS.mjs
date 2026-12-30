@@ -1,11 +1,11 @@
 import { i as __toESM } from "../_runtime.mjs";
 import { q as require_react, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as CodeXml, i as Cpu, n as Sun, o as CircuitBoard, r as Moon, s as ArrowUpRight } from "../_libs/lucide-react.mjs";
-import { a as resetScrollToTop, i as onThemeChange, n as cycleTheme, o as resetScrollToTopIfIdle, r as isDarkNow } from "./router-bA6HbwLu.mjs";
+import { a as resetScrollToTop, i as onThemeChange, n as cycleTheme, o as resetScrollToTopIfIdle, r as isDarkNow } from "./router-CY2mEARY.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { C as Quaternion, D as Shape, E as Scene, O as ShapeGeometry, S as PointLight, T as SRGBColorSpace, _ as MeshPhysicalMaterial, a as AmbientLight, b as PerspectiveCamera, c as CircleGeometry, d as ExtrudeGeometry, f as Group, g as MeshBasicMaterial, h as Mesh, i as WebGLRenderer, k as Vector3, l as CylinderGeometry, m as MathUtils, n as RoomEnvironment, o as Box3, p as InstancedMesh, r as PMREMGenerator, s as CanvasTexture, t as RoundedBoxGeometry, u as DirectionalLight, v as MeshStandardMaterial, w as RepeatWrapping, x as PlaneGeometry, y as Object3D } from "../_libs/three.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-Be9IziWE.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-DZOwVuaS.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var githubProfile = "https://github.com/T1mmy-Cheng";
@@ -620,7 +620,7 @@ function makeLogo() {
 * corners; this extrudes a rounded rectangle instead, which lets the lid carry
 * the same ~4% corner radius as a real MacBook while keeping a bevelled lip.
 */
-function roundedSlab(width, depth, height, radius, bevel = .06, curveSegments = 16) {
+function roundedSlab(width, depth, height, radius, bevel = .06, curveSegments = 16, isMobileDevice = false) {
 	const hw = width / 2 - bevel;
 	const hd = depth / 2 - bevel;
 	const r = Math.max(.001, Math.min(radius, hw, hd));
@@ -640,8 +640,8 @@ function roundedSlab(width, depth, height, radius, bevel = .06, curveSegments = 
 		bevelEnabled: true,
 		bevelThickness: bevel,
 		bevelSize: bevel,
-		bevelSegments: 3,
-		curveSegments,
+		bevelSegments: isMobileDevice ? 1 : 3,
+		curveSegments: isMobileDevice ? 8 : curveSegments,
 		steps: 1
 	});
 	geometry.rotateX(-Math.PI / 2);
@@ -819,8 +819,6 @@ function drawClockOverlay(ctx, timestamp, _isLight = false) {
 }
 function createMacBookScene(host, reducedMotion = false, isLight = false, options = {}) {
 	const isMobile = Boolean(options.isMobile);
-	const targetFPS = options.targetFPS ?? (isMobile ? 30 : 0);
-	const frameInterval = targetFPS > 0 ? 1e3 / targetFPS : 0;
 	const onProgress = options.onProgress;
 	options.onIntroProgress;
 	const disposables = [];
@@ -829,13 +827,13 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		return item;
 	};
 	const dpr = window.devicePixelRatio || 1;
+	const basePixelRatio = Math.min(dpr, isMobile ? 1.5 : 2);
 	const renderer = new WebGLRenderer({
-		antialias: !isMobile || dpr < 1.5,
+		antialias: !isMobile && dpr < 1.5,
 		alpha: true,
-		preserveDrawingBuffer: !isMobile,
+		preserveDrawingBuffer: false,
 		powerPreference: "high-performance"
 	});
-	const basePixelRatio = isMobile ? Math.min(dpr, 1.25) : Math.min(dpr, 2);
 	let pixelRatio = basePixelRatio;
 	renderer.setPixelRatio(pixelRatio);
 	renderer.outputColorSpace = SRGBColorSpace;
@@ -843,6 +841,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	renderer.toneMappingExposure = 1;
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = isMobile ? 1 : 2;
+	renderer.autoClear = true;
 	renderer.domElement.style.display = "block";
 	renderer.domElement.style.width = "100%";
 	renderer.domElement.style.height = "100%";
@@ -858,15 +857,16 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	keyLight.name = "keyLight";
 	keyLight.position.set(7, 13, 8);
 	keyLight.castShadow = true;
-	keyLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+	const shadowMapSize = isMobile ? 256 : 1024;
+	keyLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
 	keyLight.shadow.camera.near = 1;
-	keyLight.shadow.camera.far = 48;
-	keyLight.shadow.camera.left = -15;
-	keyLight.shadow.camera.right = 15;
-	keyLight.shadow.camera.top = 15;
-	keyLight.shadow.camera.bottom = -15;
+	keyLight.shadow.camera.far = 30;
+	keyLight.shadow.camera.left = -12;
+	keyLight.shadow.camera.right = 12;
+	keyLight.shadow.camera.top = 12;
+	keyLight.shadow.camera.bottom = -12;
 	keyLight.shadow.bias = -4e-4;
-	keyLight.shadow.normalBias = .03;
+	keyLight.shadow.normalBias = .02;
 	scene.add(keyLight);
 	const fillLight = new DirectionalLight(11125724, .3);
 	fillLight.position.set(-7, 3, 2);
@@ -902,7 +902,9 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		color: 7765381,
 		metalness: .82,
 		roughness: .46,
-		roughnessMap: brushed
+		roughnessMap: brushed,
+		clearcoat: .22,
+		clearcoatRoughness: .35
 	}));
 	const keyMaterial = track(new MeshStandardMaterial({
 		color: 2106152,
@@ -921,15 +923,15 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	}));
 	const rig = new Group();
 	scene.add(rig);
-	const base = new Mesh(track(roundedSlab(WIDTH, DEPTH, BASE_HEIGHT, .58, .12, 24)), aluminum);
+	const base = new Mesh(track(roundedSlab(WIDTH, DEPTH, BASE_HEIGHT, .58, .12, 24, isMobile)), aluminum);
 	base.name = "chassis";
 	base.position.y = -.5 / 2;
 	base.geometry.computeBoundingBox();
 	rig.add(base);
-	const deck = new Mesh(track(roundedSlab(11.86, 8.36, .06, .52, .02, 24)), deckMaterial);
+	const deck = new Mesh(track(roundedSlab(11.86, 8.36, .06, .52, .02, 24, isMobile)), deckMaterial);
 	deck.position.y = .015;
 	rig.add(deck);
-	const hinge = new Mesh(track(new CylinderGeometry(.14, .14, 11.45, 20)), hingeMaterial);
+	const hinge = new Mesh(track(new CylinderGeometry(.14, .14, 11.45, isMobile ? 12 : 20)), hingeMaterial);
 	hinge.rotation.z = Math.PI / 2;
 	hinge.position.set(0, .01, -4.1);
 	rig.add(hinge);
@@ -992,18 +994,18 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		port.position.set(-5.988, -.21, z);
 		rig.add(port);
 	});
-	const headphone = new Mesh(track(new CylinderGeometry(.09, .09, .04, 20)), darkMaterial);
+	const headphone = new Mesh(track(new CylinderGeometry(.09, .09, .04, isMobile ? 12 : 20)), darkMaterial);
 	headphone.rotation.z = Math.PI / 2;
 	headphone.position.set(WIDTH / 2 - .01, -.21, -1.6);
 	rig.add(headphone);
 	const lidPivot = new Group();
 	lidPivot.position.set(0, .185, -4.13);
 	rig.add(lidPivot);
-	const lidShell = new Mesh(track(roundedSlab(WIDTH, DEPTH, .22, .52, .1, 24)), aluminum);
+	const lidShell = new Mesh(track(roundedSlab(WIDTH, DEPTH, .22, .52, .1, 24, isMobile)), aluminum);
 	lidShell.name = "lid-shell";
 	lidShell.position.set(0, .13, DEPTH / 2);
 	lidPivot.add(lidShell);
-	const lidEdge = new Mesh(track(roundedSlab(11.94, 8.44, .04, .5, .012, 24)), hingeMaterial);
+	const lidEdge = new Mesh(track(roundedSlab(11.94, 8.44, .04, .5, .012, 24, isMobile)), hingeMaterial);
 	lidEdge.position.set(0, .025, DEPTH / 2);
 	lidPivot.add(lidEdge);
 	const logoArt = makeLogo();
@@ -1021,7 +1023,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	logo.position.set(0, .243, DEPTH / 2);
 	lidPivot.add(logo);
 	if (typeof document !== "undefined" && document.fonts?.ready) document.fonts.ready.then(() => logoArt.redraw()).catch(() => void 0);
-	const bezel = new Mesh(track(roundedSlab(11.9, 8.4, .03, .46, .012, 24)), darkMaterial);
+	const bezel = new Mesh(track(roundedSlab(11.9, 8.4, .03, .46, .012, 24, isMobile)), darkMaterial);
 	bezel.position.set(0, .008, DEPTH / 2);
 	lidPivot.add(bezel);
 	const displayTextureRef = { current: track(makeDisplay(isLight)) };
@@ -1087,7 +1089,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		clearcoatRoughness: .52,
 		envMapIntensity: .4
 	}));
-	const tableTop = new Mesh(track(new CircleGeometry(11, 96)), tableTopMaterial);
+	const tableTop = new Mesh(track(new CircleGeometry(11, isMobile ? 48 : 96)), tableTopMaterial);
 	tableTop.name = "studio-table";
 	tableTop.rotation.x = -Math.PI / 2;
 	tableTop.position.y = 0;
@@ -1098,11 +1100,11 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		roughness: .74,
 		metalness: .03
 	}));
-	const tableEdge = new Mesh(track(new CylinderGeometry(11, 11, .5, 96, 1, true)), tableSideMaterial);
+	const tableEdge = new Mesh(track(new CylinderGeometry(11, 11, .5, isMobile ? 48 : 96, 1, true)), tableSideMaterial);
 	tableEdge.position.y = -.25;
 	tableEdge.receiveShadow = true;
 	tableRig.add(tableEdge);
-	const pedestal = new Mesh(track(new CylinderGeometry(2.2, 3.2, 2.8, 48)), tableSideMaterial);
+	const pedestal = new Mesh(track(new CylinderGeometry(2.2, 3.2, 2.8, isMobile ? 24 : 48)), tableSideMaterial);
 	pedestal.position.y = -1.65;
 	pedestal.receiveShadow = true;
 	tableRig.add(pedestal);
@@ -1210,7 +1212,23 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 			debug.tableY = chassisBounds.min.y - .02;
 			debug.tableGap = chassisBounds.min.y - debug.tableY;
 			tableRig.position.set((chassisBounds.min.x + chassisBounds.max.x) * .5, debug.tableY, (chassisBounds.min.z + chassisBounds.max.z) * .5);
-			tableRig.visible = zoom < .75;
+			tableRig.visible = true;
+			if (t >= OPEN_END$1 && t < ZOOM_END) {
+				const tableFadeProgress = smoothstep(clamp01((t - OPEN_END$1) / .21999999999999997));
+				tableTopMaterial.opacity = 1 - tableFadeProgress;
+				tableTopMaterial.transparent = tableFadeProgress > 0;
+				tableSideMaterial.opacity = 1 - tableFadeProgress;
+				tableSideMaterial.transparent = tableFadeProgress > 0;
+				poolMaterial.opacity = .38 * (1 - tableFadeProgress);
+				shadowMaterial.opacity = .42 * (1 - tableFadeProgress);
+			} else if (t < OPEN_END$1) {
+				tableTopMaterial.opacity = 1;
+				tableTopMaterial.transparent = false;
+				tableSideMaterial.opacity = 1;
+				tableSideMaterial.transparent = false;
+				poolMaterial.opacity = .38;
+				shadowMaterial.opacity = .42;
+			}
 		}
 		rig.getWorldQuaternion(worldQuaternion);
 		normal.set(0, 1, 0).applyQuaternion(worldQuaternion).normalize();
@@ -1254,7 +1272,11 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		const baseTargetY = startTargetY + (endTargetY - startTargetY) * spin + introRise;
 		if (t < INTRO_END$1) baseTarget.set(0, startTargetY, 0);
 		else if (t <= OPEN_END$1) baseTarget.copy(logoCenter);
-		else baseTarget.set(0, baseTargetY, 0);
+		else {
+			const zoomProgress = smoothstep(clamp01((t - OPEN_END$1) / .21999999999999997));
+			const targetBaseTarget = new Vector3(0, baseTargetY, 0);
+			baseTarget.lerpVectors(logoCenter, targetBaseTarget, zoomProgress);
+		}
 		camera.position.lerpVectors(basePosition, closePosition, zoom);
 		let cameraTargetProgress;
 		let targetPoint;
@@ -1350,13 +1372,11 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	let target = reducedMotion ? 1 : 0;
 	let current = target;
 	let last = performance.now();
-	let lastRender = -Infinity;
 	let frame = 0;
 	let clockTimer = 0;
 	let needsInitialRender = true;
 	function tick(now) {
 		frame = requestAnimationFrame(tick);
-		if (frameInterval > 0 && now - lastRender < frameInterval) return;
 		const delta = Math.min((now - last) / 1e3, .2);
 		last = now;
 		const prev = current;
@@ -1373,10 +1393,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 			onProgress?.(current);
 			needsInitialRender = false;
 		}
-		if (!hidden && (poseChanged || clockUpdated)) {
-			lastRender = now;
-			renderer.render(scene, camera);
-		}
+		if (!hidden && (poseChanged || clockUpdated)) renderer.render(scene, camera);
 	}
 	if (!reducedMotion) frame = requestAnimationFrame(tick);
 	clockTimer = window.setInterval(() => {
@@ -1582,7 +1599,6 @@ function MacBook() {
 		};
 		const scene = createMacBookScene(host, reduce, isLight, {
 			isMobile,
-			targetFPS: isMobile ? 30 : 0,
 			onProgress: syncReveal
 		});
 		if (!scene) return;

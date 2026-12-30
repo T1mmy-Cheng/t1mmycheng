@@ -172,7 +172,6 @@ export function MacBook() {
 
     const scene = createMacBookScene(host, reduce, isLight, {
       isMobile,
-      targetFPS: isMobile ? 30 : 0,
       onProgress: syncReveal,
     });
     if (!scene) {

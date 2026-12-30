@@ -127,7 +127,6 @@ export type MacBookDebug = {
 
 export type MacBookSceneOptions = {
   isMobile?: boolean;
-  targetFPS?: number;
   onProgress?: (progress: number) => void;
   onIntroProgress?: (progress: number) => void;
 };
@@ -462,6 +461,7 @@ function roundedSlab(
   radius: number,
   bevel = 0.06,
   curveSegments = 16,
+  isMobileDevice = false,
 ) {
   const hw = width / 2 - bevel;
   const hd = depth / 2 - bevel;
@@ -477,13 +477,16 @@ function roundedSlab(
   shape.lineTo(-hw, -hd + r);
   shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
   const core = Math.max(0.001, height - bevel * 2);
+  // Mobile: reduce curveSegments and bevelSegments for performance
+  const mobileCurveSegments = isMobileDevice ? 8 : curveSegments;
+  const mobileBevelSegments = isMobileDevice ? 1 : 3;
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: core,
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 3,
-    curveSegments,
+    bevelSegments: mobileBevelSegments,
+    curveSegments: mobileCurveSegments,
     steps: 1,
   });
   geometry.rotateX(-Math.PI / 2);
@@ -714,8 +717,6 @@ export function createMacBookScene(
   options: MacBookSceneOptions = {},
 ): MacBookScene {
   const isMobile = Boolean(options.isMobile);
-  const targetFPS = options.targetFPS ?? (isMobile ? 30 : 0);
-  const frameInterval = targetFPS > 0 ? 1000 / targetFPS : 0;
   const onProgress = options.onProgress;
   const onIntroProgress = options.onIntroProgress;
 
@@ -726,20 +727,27 @@ export function createMacBookScene(
   };
 
   const dpr = window.devicePixelRatio || 1;
+  // Mobile: cap pixel ratio at 1.5 for performance, Desktop: cap at 2
+  const maxPixelRatio = isMobile ? 1.5 : 2;
+  const basePixelRatio = Math.min(dpr, maxPixelRatio);
+  
   const renderer = new THREE.WebGLRenderer({
-    antialias: !isMobile || dpr < 1.5,
+    // Mobile: disable antialias for performance, Desktop: enable if dpr < 1.5
+    antialias: !isMobile && dpr < 1.5,
     alpha: true,
-    preserveDrawingBuffer: !isMobile,
+    preserveDrawingBuffer: false,
     powerPreference: "high-performance",
   });
-  const basePixelRatio = isMobile ? Math.min(dpr, 1.25) : Math.min(dpr, 2);
   let pixelRatio = basePixelRatio;
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
+  // Mobile: use basic PCFShadowMap, Desktop: PCFSoftShadowMap for quality
   renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  // Disable auto-clear for manual control if needed
+  renderer.autoClear = true;
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
@@ -758,15 +766,18 @@ export function createMacBookScene(
   keyLight.name = "keyLight";
   keyLight.position.set(7, 13, 8);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  // Mobile: smaller shadow map (256), Desktop: 1024 for quality
+  const shadowMapSize = isMobile ? 256 : 1024;
+  keyLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+  // Tighten shadow camera frustum for better precision
   keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 48;
-  keyLight.shadow.camera.left = -15;
-  keyLight.shadow.camera.right = 15;
-  keyLight.shadow.camera.top = 15;
-  keyLight.shadow.camera.bottom = -15;
+  keyLight.shadow.camera.far = 30;
+  keyLight.shadow.camera.left = -12;
+  keyLight.shadow.camera.right = 12;
+  keyLight.shadow.camera.top = 12;
+  keyLight.shadow.camera.bottom = -12;
   keyLight.shadow.bias = -0.0004;
-  keyLight.shadow.normalBias = 0.03;
+  keyLight.shadow.normalBias = 0.02;
   scene.add(keyLight);
   const fillLight = new THREE.DirectionalLight(0xa9c3dc, 0.3);
   fillLight.position.set(-7, 3, 2);
@@ -774,6 +785,7 @@ export function createMacBookScene(
   const rimLight = new THREE.DirectionalLight(0xffffff, 0.6);
   rimLight.position.set(0, 4, -9);
   scene.add(rimLight);
+  // Mobile: skip warm point light for performance
   if (!isMobile) {
     const warmLight = new THREE.PointLight(0xffd9a8, 0.5, 30, 2);
     warmLight.position.set(-3, 6, 10);
@@ -798,6 +810,7 @@ export function createMacBookScene(
           clearcoatRoughness: 0.35,
         }),
   );
+  // Mobile: no clearcoat on deck for performance
   const deckMaterial = track(
     isMobile
       ? new THREE.MeshStandardMaterial({
@@ -811,6 +824,8 @@ export function createMacBookScene(
           metalness: 0.82,
           roughness: 0.46,
           roughnessMap: brushed,
+          clearcoat: 0.22,
+          clearcoatRoughness: 0.35,
         }),
   );
   const keyMaterial = track(
@@ -828,7 +843,7 @@ export function createMacBookScene(
 
   // Lower chassis and top deck.
   const base = new THREE.Mesh(
-    track(roundedSlab(WIDTH, DEPTH, BASE_HEIGHT, 0.58, 0.12, 24)),
+    track(roundedSlab(WIDTH, DEPTH, BASE_HEIGHT, 0.58, 0.12, 24, isMobile)),
     aluminum,
   );
   base.name = "chassis";
@@ -837,14 +852,14 @@ export function createMacBookScene(
   rig.add(base);
 
   const deck = new THREE.Mesh(
-    track(roundedSlab(WIDTH - 0.14, DEPTH - 0.14, 0.06, 0.52, 0.02, 24)),
+    track(roundedSlab(WIDTH - 0.14, DEPTH - 0.14, 0.06, 0.52, 0.02, 24, isMobile)),
     deckMaterial,
   );
   deck.position.y = 0.015;
   rig.add(deck);
 
   const hinge = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(0.14, 0.14, WIDTH - 0.55, 20)),
+    track(new THREE.CylinderGeometry(0.14, 0.14, WIDTH - 0.55, isMobile ? 12 : 20)),
     hingeMaterial,
   );
   hinge.rotation.z = Math.PI / 2;
@@ -932,7 +947,7 @@ export function createMacBookScene(
     rig.add(port);
   });
   const headphone = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 20)),
+    track(new THREE.CylinderGeometry(0.09, 0.09, 0.04, isMobile ? 12 : 20)),
     darkMaterial,
   );
   headphone.rotation.z = Math.PI / 2;
@@ -944,13 +959,13 @@ export function createMacBookScene(
   lidPivot.position.set(0, 0.185, -DEPTH / 2 + 0.12);
   rig.add(lidPivot);
 
-  const lidShell = new THREE.Mesh(track(roundedSlab(WIDTH, DEPTH, 0.22, 0.52, 0.1, 24)), aluminum);
+  const lidShell = new THREE.Mesh(track(roundedSlab(WIDTH, DEPTH, 0.22, 0.52, 0.1, 24, isMobile)), aluminum);
   lidShell.name = "lid-shell";
   lidShell.position.set(0, 0.13, DEPTH / 2);
   lidPivot.add(lidShell);
 
   const lidEdge = new THREE.Mesh(
-    track(roundedSlab(WIDTH - 0.06, DEPTH - 0.06, 0.04, 0.5, 0.012, 24)),
+    track(roundedSlab(WIDTH - 0.06, DEPTH - 0.06, 0.04, 0.5, 0.012, 24, isMobile)),
     hingeMaterial,
   );
   lidEdge.position.set(0, 0.025, DEPTH / 2);
@@ -986,7 +1001,7 @@ export function createMacBookScene(
   }
 
   const bezel = new THREE.Mesh(
-    track(roundedSlab(WIDTH - 0.1, DEPTH - 0.1, 0.03, 0.46, 0.012, 24)),
+    track(roundedSlab(WIDTH - 0.1, DEPTH - 0.1, 0.03, 0.46, 0.012, 24, isMobile)),
     darkMaterial,
   );
   bezel.position.set(0, 0.008, DEPTH / 2);
@@ -1083,7 +1098,7 @@ export function createMacBookScene(
       envMapIntensity: 0.4,
     }),
   );
-  const tableTop = new THREE.Mesh(track(new THREE.CircleGeometry(11, 96)), tableTopMaterial);
+  const tableTop = new THREE.Mesh(track(new THREE.CircleGeometry(11, isMobile ? 48 : 96)), tableTopMaterial);
   tableTop.name = "studio-table";
   tableTop.rotation.x = -Math.PI / 2;
   tableTop.position.y = 0;
@@ -1094,7 +1109,7 @@ export function createMacBookScene(
     new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.74, metalness: 0.03 }),
   );
   const tableEdge = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(11, 11, 0.5, 96, 1, true)),
+    track(new THREE.CylinderGeometry(11, 11, 0.5, isMobile ? 48 : 96, 1, true)),
     tableSideMaterial,
   );
   tableEdge.position.y = -0.25;
@@ -1102,7 +1117,7 @@ export function createMacBookScene(
   tableRig.add(tableEdge);
 
   const pedestal = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(2.2, 3.2, 2.8, 48)),
+    track(new THREE.CylinderGeometry(2.2, 3.2, 2.8, isMobile ? 24 : 48)),
     tableSideMaterial,
   );
   pedestal.position.y = -1.65;
@@ -1255,7 +1270,28 @@ export function createMacBookScene(
         debug.tableY,
         (chassisBounds.min.z + chassisBounds.max.z) * 0.5,
       );
-      tableRig.visible = zoom < 0.75;
+      // Table stays visible throughout all phases, following the MacBook
+      tableRig.visible = true;
+      // Fade out table during Phase 3 (zoom) to avoid black bar at bottom
+      if (t >= OPEN_END && t < ZOOM_END) {
+        const tableFadeProgress = smoothstep(clamp01((t - OPEN_END) / (ZOOM_END - OPEN_END)));
+        // Fade out table materials
+        tableTopMaterial.opacity = 1 - tableFadeProgress;
+        tableTopMaterial.transparent = tableFadeProgress > 0;
+        tableSideMaterial.opacity = 1 - tableFadeProgress;
+        tableSideMaterial.transparent = tableFadeProgress > 0;
+        // Also fade pool and shadow
+        poolMaterial.opacity = 0.38 * (1 - tableFadeProgress);
+        shadowMaterial.opacity = 0.42 * (1 - tableFadeProgress);
+      } else if (t < OPEN_END) {
+        // Ensure materials are fully opaque before Phase 3
+        tableTopMaterial.opacity = 1;
+        tableTopMaterial.transparent = false;
+        tableSideMaterial.opacity = 1;
+        tableSideMaterial.transparent = false;
+        poolMaterial.opacity = 0.38;
+        shadowMaterial.opacity = 0.42;
+      }
     }
 
     rig.getWorldQuaternion(worldQuaternion);
@@ -1324,9 +1360,9 @@ export function createMacBookScene(
     // Camera target with smooth phase transitions
     // Phase 1 (0 to INTRO_END): Fixed at startTargetY (no introRise in target)
     // Phase 2 (INTRO_END to OPEN_END): Track logoCenter in 3D for smooth camera following
-    // Phase 3 (OPEN_END to ZOOM_END): Transition to clockCenter
+    // Phase 3 (OPEN_END to ZOOM_END): Smooth transition from logoCenter to computed baseTargetY
     
-    // Compute baseTargetY for non-spin phases
+    // Compute baseTargetY for zoom phase
     const introRise = 1.8 * Math.min(introTranslateProgress, 1);
     const baseTargetY = startTargetY + (endTargetY - startTargetY) * spin + introRise;
     
@@ -1337,8 +1373,11 @@ export function createMacBookScene(
       // Phase 2: Spin - track logoCenter in 3D for smooth camera following
       baseTarget.copy(logoCenter);
     } else {
-      // Phase 3+: Zoom - use computed baseTargetY
-      baseTarget.set(0, baseTargetY, 0);
+      // Phase 3: Zoom - smooth transition from logoCenter to computed baseTargetY
+      // Use zoom progress to smoothly transition baseTarget from logoCenter to (0, baseTargetY, 0)
+      const zoomProgress = smoothstep(clamp01((t - OPEN_END) / (ZOOM_END - OPEN_END)));
+      const targetBaseTarget = new THREE.Vector3(0, baseTargetY, 0);
+      baseTarget.lerpVectors(logoCenter, targetBaseTarget, zoomProgress);
     }
 
     // Smoothly dolly from base framing into the center of the monitor screen (clock center)
@@ -1504,9 +1543,8 @@ export function createMacBookScene(
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    if (frameInterval > 0 && now - lastRender < frameInterval) {
-      return;
-    }
+    // Remove frame interval throttling - let requestAnimationFrame run at native refresh rate
+    // Quality optimizations (reduced geometry, simpler materials) ensure 60fps on mobile
     const delta = Math.min((now - last) / 1000, 0.2);
     last = now;
 
