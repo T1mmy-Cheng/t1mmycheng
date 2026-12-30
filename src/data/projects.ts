@@ -12,6 +12,8 @@ export type Project = {
   highlights: string[];
   stack: string[];
   repo?: string;
+  /** Optional live demo URL ("Try it" button). */
+  liveUrl?: string;
   /** Shown on featured work, next to the repository link. */
   profile?: string;
 };
@@ -39,6 +41,26 @@ export const projects: Project[] = [
     profile: githubProfile,
   },
   {
+    id: "global-flight-simulator",
+    title: "Global Flight Simulator",
+    status: "featured",
+    meta: "v1.0 · 2026–2027",
+    summary:
+      "A web-based global flight simulator with realistic flight physics, global terrain, and multiplayer support.",
+    overview:
+      "A browser-based flight simulator built with Three.js and WebGL, featuring realistic flight physics, global terrain rendering using real-world elevation data, dynamic weather systems, and multiplayer support. Built with React, Three.js, and WebGL for high-performance rendering in the browser.",
+    highlights: [
+      "Realistic flight physics with accurate aerodynamics",
+      "Global terrain using real-world elevation data (SRTM/ASTER)",
+      "Dynamic weather system with clouds, wind, and turbulence",
+      "Multiplayer support with real-time position sync",
+      "Runs entirely in the browser with WebGL2",
+    ],
+    stack: ["TypeScript", "React 19", "Three.js r168", "WebGL2", "Vite"],
+    repo: "https://github.com/T1mmy-Cheng/Global-Flight-Simulator",
+    liveUrl: "https://global-flight-simulator.vercel.app",
+  },
+  {
     id: "monty-hall",
     title: "Monty Hall",
     status: "shipped",
@@ -57,11 +79,14 @@ export const projects: Project[] = [
     id: "cityu-ur",
     title: "CityU UR",
     status: "upcoming",
-    meta: "In progress · Team",
+    meta: "2026-2027 · Underwater Robotics",
     summary:
-      "Electronics, pool tests, and software from CityU’s underwater robotics team. This card is reserved until that work is ready to share.",
-    highlights: [],
-    stack: ["Underwater robotics", "Electronics", "Software"],
+      "Underwater robotics systems and vehicle electronics with CityU UR. This project will be updated as work progresses.",
+    highlights: [
+      "Power distribution, sensing, and control hardware for underwater vehicles",
+      "Project details and documentation will be updated soon",
+    ],
+    stack: ["Underwater Robotics", "Embedded Systems", "Hardware"],
   },
 ];
 

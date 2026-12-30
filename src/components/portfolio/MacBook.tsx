@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { githubProfile } from "@/data/projects";
 import { createMacBookScene } from "@/components/portfolio/macbookScene";
@@ -14,10 +14,18 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-/** Scroll progress where the display dive (and the dissolve) begins. */
-const HANDOFF_START = 0.62;
-/** Scroll progress where the zoom lands and the canvas is fully dissolved. */
-const CANVAS_GONE = 0.85;
+/** Scroll progress where the monitor starts zooming in and scrolling up
+ *  together with the About section below it. */
+const HANDOFF_START = 0.5;
+
+/** Scroll progress where the monitor finishes its full-bleed zoom (matches ZOOM_END in macbookScene.ts). */
+const ZOOM_END = 0.72;
+
+/** Scroll progress where the intro zoom phase ends (matches INTRO_END in macbookScene.ts). */
+const INTRO_END = 0.22;
+
+/** Scroll progress where the spin/lid-open phase ends (matches OPEN_END in macbookScene.ts). */
+const OPEN_END = 0.5;
 
 export function MacBook() {
   const stageRef = useRef<HTMLElement>(null);
@@ -25,6 +33,15 @@ export function MacBook() {
   const copyRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
   const gradeRef = useRef<HTMLDivElement>(null);
+  const fadeOverlayRef = useRef<HTMLDivElement>(null);
+  const [isLight, setIsLight] = useState<true | false>(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setIsLight(!isDarkNow());
+    return onThemeChange(() => setIsLight(!isDarkNow()));
+  }, []);
 
   // Runs before paint: stop the browser from restoring a previous scroll
   // offset, then put the page at y=0 before the 3D canvas exists. Retries
@@ -68,6 +85,8 @@ export function MacBook() {
     const content = document.querySelector<HTMLElement>(".page-content");
     const gradeEl = gradeRef.current;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile =
+      window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
@@ -88,9 +107,74 @@ export function MacBook() {
     settleScroll();
     const settleTimer = window.setTimeout(settleScroll, 180);
 
-    let isLight = !isDarkNow();
+    const canvasContainer = host.parentElement;
+    let revealFrame = 0;
 
-    const scene = createMacBookScene(host, reduce, isLight);
+    const syncReveal = (progress: number) => {
+      if (!content) return;
+
+      const t = clamp(progress, 0, 1);
+
+      // Phase 1: Intro zoom (0 to INTRO_END = 0.14) - MacBook scales up, translates up to sit under SCROLL
+      const introProgress = clamp(t / INTRO_END, 0, 1);
+      
+      // Phase 2: Spin/lid-open (INTRO_END to OPEN_END = 0.5)
+      const spinProgress = clamp((t - INTRO_END) / (OPEN_END - INTRO_END), 0, 1);
+      
+      // Phase 3: Final zoom into screen (OPEN_END to ZOOM_END = 0.72)
+      const handoffZoom = clamp((t - OPEN_END) / (ZOOM_END - OPEN_END), 0, 1);
+      
+      // Overall handoff for content reveal: continues past zoom end to 1.0
+      const handoff = clamp((t - HANDOFF_START) / (1 - HANDOFF_START), 0, 1);
+
+      // Keep canvas container pinned at inset: 0 - no translation
+      // Camera handles the zoom; container stays fixed in viewport
+      if (canvasContainer) {
+        canvasContainer.style.top = "";
+        canvasContainer.style.bottom = "";
+        canvasContainer.style.height = "";
+      }
+
+      // Fade-to-black overlay during final zoom phase
+      // Starts fading in ONLY at the very end of zoom (handoffZoom > 0.8), 
+      // reaches full opacity at ~0.95 - this creates a seamless dissolve
+      // from the 3D canvas into black before About section reveals
+      const fadeOverlayProgress = smooth(clamp((handoffZoom - 0.8) / 0.15, 0, 1));
+      if (fadeOverlayRef.current) {
+        fadeOverlayRef.current.style.opacity = fadeOverlayProgress.toFixed(3);
+      }
+
+      // Fade out canvas when zoom is near complete (handoffZoom > 0.55)
+      const canvasFade = smooth(clamp((handoffZoom - 0.55) / 0.45, 0, 1));
+      host.style.opacity = (1 - canvasFade).toFixed(3);
+      host.style.visibility = handoffZoom >= 0.999 ? "hidden" : "";
+
+      // Content fades in during zoom phase
+      const contentOpacity = smooth(clamp(handoffZoom / 0.45, 0, 1));
+      content.style.opacity = contentOpacity.toFixed(3);
+      content.style.transform = "";
+      content.style.pointerEvents = handoffZoom >= 0.45 ? "auto" : "none";
+      content.toggleAttribute("inert", handoffZoom < 0.45);
+      content.setAttribute("data-revealed", handoff >= 0.999 ? "true" : "false");
+
+      // Set handoff attribute earlier so gradient appears during zoom
+      if (handoffZoom > 0.15) {
+        content.setAttribute("data-handoff", "true");
+      } else {
+        content.removeAttribute("data-handoff");
+      }
+
+      if (gradeEl) {
+        gradeEl.style.opacity = "0";
+        gradeEl.style.visibility = "hidden";
+      }
+    };
+
+    const scene = createMacBookScene(host, reduce, isLight, {
+      isMobile,
+      targetFPS: isMobile ? 30 : 0,
+      onProgress: syncReveal,
+    });
     if (!scene) {
       // A missing WebGL context must not leave the page body invisible.
       return;
@@ -98,10 +182,14 @@ export function MacBook() {
 
     // Update theme when it changes
     const unsubscribeTheme = onThemeChange(() => {
+      console.log("[MacBook] onThemeChange callback fired");
       const newIsLight = !isDarkNow();
+      console.log("[MacBook] newIsLight:", newIsLight, "current isLight:", isLight);
       if (newIsLight !== isLight) {
-        isLight = newIsLight;
+        setIsLight(newIsLight);
+        console.log("[MacBook] Calling scene.setTheme with:", newIsLight);
         scene.setTheme(newIsLight);
+        console.log("[MacBook] scene.setTheme returned");
       }
     });
 
@@ -109,6 +197,8 @@ export function MacBook() {
 
     const applyCopy = (progress: number, passed: number) => {
       const t = clamp(progress, 0, 1);
+      const introProgress = clamp(t / INTRO_END, 0, 1);
+      
       // The hero copy travels with the page instead of being pinned by the
       // stage: shift it up by exactly the scroll distance so the wordmark and
       // buttons scroll away naturally while the MacBook stays in place.
@@ -123,6 +213,11 @@ export function MacBook() {
       // The drafting grid scrolls with the copy and fades out just below the
       // buttons, so the squares leave together with the hero text.
       stage.style.setProperty("--mb-shift", `${(-passed).toFixed(2)}px`);
+      
+      // Pass intro progress to scene for MacBook upward translation during intro phase
+      if (activeScene.setIntroProgress) {
+        activeScene.setIntroProgress(introProgress);
+      }
     };
 
     const showContent = () => {
@@ -151,58 +246,6 @@ export function MacBook() {
       };
     }
 
-    let revealFrame = 0;
-
-    const syncReveal = (progress: number) => {
-      if (!content) return;
-
-      const t = clamp(progress, 0, 1);
-
-      // The dissolve traces the zoom exactly: it starts on the first frame of
-      // the display dive and reaches zero on the frame the camera lands on the
-      // glass, so the laptop never lingers past its own zoom or cuts away.
-      const canvasFade = smooth(clamp((t - HANDOFF_START) / (CANVAS_GONE - HANDOFF_START), 0, 1));
-      // The page itself arrives over a slightly longer window so it is fully
-      // opaque exactly when its top edge reaches the top of the viewport.
-      const handoff = clamp((t - HANDOFF_START) / (1 - HANDOFF_START), 0, 1);
-      const eased = smooth(handoff);
-
-      // Let the page scroll up into place instead of parking it at the top:
-      // a small extra offset keeps the first section rising as it fades in,
-      // then resolves to its natural position at progress 1 (no jump, no gap).
-      const slide = (1 - eased) * window.innerHeight * 0.12;
-
-      content.style.opacity = eased.toFixed(3);
-      content.style.transform = handoff > 0 ? `translate3d(0, ${slide.toFixed(2)}px, 0)` : "";
-      content.style.pointerEvents = eased >= 0.999 ? "auto" : "none";
-      content.toggleAttribute("inert", eased < 0.999);
-      content.setAttribute("data-revealed", eased >= 0.999 ? "true" : "false");
-
-      // Force the About reveals on while the page rises over the dissolving
-      // canvas, so the crossfade never lands on empty spacing. Only About is
-      // forced: sections below keep their own observers and still animate.
-      if (handoff > 0) {
-        content.setAttribute("data-handoff", "true");
-      } else {
-        content.removeAttribute("data-handoff");
-      }
-
-      // Colour grade: a cool, darkened scrim with a light desaturation sits
-      // over the incoming page and resolves as the content settles, so the
-      // takeover feels graded rather than a flat opacity fade.
-      if (gradeEl) {
-        const grade = Math.sin(Math.PI * handoff) * 0.62;
-        gradeEl.style.opacity = grade.toFixed(3);
-        gradeEl.style.visibility = grade > 0.002 ? "visible" : "hidden";
-      }
-
-      host.style.opacity = (1 - canvasFade).toFixed(3);
-      // Once the dissolve is complete the laptop must be truly gone: hiding
-      // the host also stops the colour-grade scrim's backdrop filter from
-      // sampling the (now transparent) WebGL layer and leaving a ghost clock.
-      host.style.visibility = canvasFade >= 0.999 ? "hidden" : "";
-    };
-
     const measure = () => {
       const rect = stage.getBoundingClientRect();
       const total = Math.max(1, stage.offsetHeight - window.innerHeight);
@@ -210,19 +253,41 @@ export function MacBook() {
       const progress = passed / total;
       activeScene.setProgress(progress);
       applyCopy(progress, passed);
-      syncReveal(progress);
-      revealFrame = window.requestAnimationFrame(measure);
     };
+
+    const scheduleMeasure = () => {
+      if (revealFrame) return;
+      revealFrame = window.requestAnimationFrame(() => {
+        revealFrame = 0;
+        measure();
+      });
+    };
+
     measure();
+    window.addEventListener("scroll", scheduleMeasure, { passive: true });
+    window.addEventListener("resize", scheduleMeasure);
+    const stageObserver = new ResizeObserver(scheduleMeasure);
+    stageObserver.observe(stage);
 
     return () => {
       unsubscribeTheme();
       window.cancelAnimationFrame(revealFrame);
+      window.removeEventListener("scroll", scheduleMeasure);
+      window.removeEventListener("resize", scheduleMeasure);
+      stageObserver.disconnect();
       if (settleFrame) window.cancelAnimationFrame(settleFrame);
       window.clearTimeout(settleTimer);
       scene.dispose();
       host.style.opacity = "";
       host.style.visibility = "";
+      if (canvasContainer) {
+        canvasContainer.style.top = "";
+        canvasContainer.style.bottom = "";
+        canvasContainer.style.height = "";
+      }
+      if (fadeOverlayRef.current) {
+        fadeOverlayRef.current.style.opacity = "";
+      }
       stage.style.removeProperty("--mb-shift");
       if (copyRef.current) {
         copyRef.current.style.transform = "";
@@ -246,6 +311,24 @@ export function MacBook() {
 
   return (
     <section id="home" ref={stageRef} className="mb-stage" aria-label="MacBook opening">
+      <div className="mb-canvas-container" aria-hidden="true">
+        <div ref={canvasRef} className="mb-canvas" aria-hidden="true" />
+      </div>
+      {/* Fade overlay for final zoom transition - theme-aware color */}
+      <div
+        ref={fadeOverlayRef}
+        className="mb-fade-overlay"
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          inset: 0,
+          background: isLight ? "#f0f1f3" : "#0b0d10",
+          opacity: 0,
+          pointerEvents: "none",
+          zIndex: 15, // Above canvas container (z-index: 0), below navbar (z-index: 40)
+          transition: "opacity 0.4s ease-out, background 0.3s ease",
+        }}
+      />
       <div className="mb-sticky">
         <div ref={copyRef} className="mb-copy">
           <p className="font-mono text-xs tracking-wide text-accent">
@@ -274,11 +357,6 @@ export function MacBook() {
           <p ref={hintRef} className="mb-hint">
             Scroll
           </p>
-        </div>
-
-        <div className="mb-scene">
-          <div ref={canvasRef} className="mb-canvas" aria-hidden="true" />
-          <div className="mb-scene-vignette" aria-hidden="true" />
         </div>
       </div>
       <div ref={gradeRef} className="mb-grade" aria-hidden="true" />

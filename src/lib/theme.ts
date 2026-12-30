@@ -20,10 +20,15 @@ export function getThemeMode(): ThemeMode {
 
 /** Apply a mode: "system" | "light" | "dark". */
 export function setThemeMode(mode: ThemeMode) {
+  console.log('[theme.ts] setThemeMode called with:', mode, 'currentMode:', currentMode);
   currentMode = mode;
   localStorage.setItem(STORAGE_KEY, mode);
   applyResolved(resolveDark(mode));
-  listeners.forEach((fn) => fn());
+  console.log('[theme.ts] Notifying', listeners.size, 'listeners');
+  listeners.forEach((fn) => {
+    console.log('[theme.ts] Calling listener');
+    fn();
+  });
 }
 
 /** Resolve a mode to a boolean (true = dark). */
@@ -62,8 +67,10 @@ export function initTheme() {
 
 /** Subscribe to theme changes. */
 export function onThemeChange(fn: () => void) {
+  console.log('[theme.ts] onThemeChange registered, total listeners:', listeners.size + 1);
   listeners.add(fn);
   return () => {
+    console.log('[theme.ts] onThemeChange unregistered, remaining listeners:', listeners.size - 1);
     listeners.delete(fn);
   };
 }

@@ -23,7 +23,7 @@ const interests: { title: string; body: string; icon: LucideIcon }[] = [
 
 export function About() {
   return (
-    <section id="about" className="scroll-mt-16 border-t border-line">
+    <section id="about" className="scroll-mt-16">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <div className="flex items-baseline justify-between gap-4">

@@ -14,7 +14,18 @@ export function ProjectCard({ project }: ProjectCardProps) {
     <article className={cn("panel flex h-full flex-col", featured && "md:grid md:grid-cols-[11.5rem_minmax(0,1fr)] md:items-center md:gap-8")}>
       {featured ? (
         <div className="panel-inset mb-6 flex items-center justify-center px-4 py-6 md:mb-0">
-          <AnalogClock variant="compact" />
+          {project.id === "global-flight-simulator" ? (
+            <div className="flex size-28 items-center justify-center rounded-2xl border border-line bg-bg/60 text-accent">
+              <img
+                src="/gfs.svg"
+                alt="Global Flight Simulator"
+                className="size-20"
+                aria-hidden="true"
+              />
+            </div>
+          ) : (
+            <AnalogClock variant="compact" />
+          )}
         </div>
       ) : null}
       <div className="flex h-full min-w-0 flex-col">
@@ -59,22 +70,26 @@ export function ProjectCard({ project }: ProjectCardProps) {
               href={project.repo}
               target="_blank"
               rel="noreferrer noopener"
-              className="press primary-action"
+              className={project.liveUrl ? "press primary-action" : "press primary-action"}
             >
               Repository
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           ) : (
-            <p className="font-mono text-xs text-subtle">Repository to be added</p>
+            <p className="font-mono text-xs text-subtle">
+              {project.status === "upcoming"
+                ? "Project will be updated soon"
+                : "Repository to be added"}
+            </p>
           )}
-          {project.profile ? (
+          {project.liveUrl ? (
             <a
-              href={project.profile}
+              href={project.liveUrl}
               target="_blank"
               rel="noreferrer noopener"
               className="press secondary-action"
             >
-              GitHub profile
+              Try it
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           ) : null}

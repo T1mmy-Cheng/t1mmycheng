@@ -98,9 +98,13 @@ const LOGO_FONT_STACK = 'italic 400 232px "Didot", "Bodoni 72", Georgia, "Times 
 /** Monitor aspect ratio (w/h) at or above which the laptop ride is used. */
 const LAPTOP_ASPECT = 1.25;
 /** Scroll fraction spent on the laptop intro zoom before the spin begins. */
-const INTRO_END = 0.16;
+const INTRO_END = 0.22; // Slower intro zoom
+/** Scroll fraction where the MacBook finishes opening and spinning. */
+const OPEN_END = 0.5;
+/** Scroll fraction where the monitor finishes zooming in to fit the viewport. */
+const ZOOM_END = 0.72;
 /** Chassis-bbox width target; calibrated so the closed lid lands near 60% of the page. */
-const INTRO_COVERAGE = 0.72;
+const INTRO_COVERAGE = 0.67; // 5% smaller initial zoom
 
 export type MacBookDebug = {
   progress: number;
@@ -121,14 +125,23 @@ export type MacBookDebug = {
   tableGap: number;
 };
 
+export type MacBookSceneOptions = {
+  isMobile?: boolean;
+  targetFPS?: number;
+  onProgress?: (progress: number) => void;
+  onIntroProgress?: (progress: number) => void;
+};
+
 export type MacBookScene = {
   setProgress: (progress: number) => void;
+  setIntroProgress: (progress: number) => void;
   setTheme: (isLight: boolean) => void;
   dispose: () => void;
   debug: MacBookDebug;
   renderer: THREE.WebGLRenderer;
   displayTexture: THREE.Texture;
   clockCanvas: HTMLCanvasElement;
+  scene: THREE.Scene;
 };
 
 function clamp01(value: number) {
@@ -522,6 +535,9 @@ const SCREEN_H = 980;
 const CLOCK_CX = SCREEN_W / 2;
 const CLOCK_CY = 448;
 const CLOCK_R = 294;
+// Clock center in display geometry local coordinates (ShapeGeometry space)
+// Display geometry size: (WIDTH - 0.55) x (DEPTH - 0.5)
+const CLOCK_LOCAL_Y = (CLOCK_CY / SCREEN_H - 0.5) * (DEPTH - 0.5);
 
 function makeDisplay(isLight = false) {
   return makeTexture(
@@ -637,7 +653,7 @@ type ClockOverlay = {
 // animation. Half res is visually identical at the sizes the display is shown.
 const CLOCK_OVERLAY_SCALE = 0.5;
 
-function makeClockOverlay(): ClockOverlay {
+function makeClockOverlay(anisotropy = 8): ClockOverlay {
   const canvas = document.createElement("canvas");
   canvas.width = SCREEN_W * CLOCK_OVERLAY_SCALE;
   canvas.height = SCREEN_H * CLOCK_OVERLAY_SCALE;
@@ -645,11 +661,11 @@ function makeClockOverlay(): ClockOverlay {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.flipY = true;
-  texture.anisotropy = 8;
+  texture.anisotropy = anisotropy;
   return { canvas, ctx, texture };
 }
 
-function drawClockOverlay(ctx: CanvasRenderingContext2D, timestamp: number, isLight = false) {
+function drawClockOverlay(ctx: CanvasRenderingContext2D, timestamp: number, _isLight = false) {
   ctx.setTransform(CLOCK_OVERLAY_SCALE, 0, 0, CLOCK_OVERLAY_SCALE, 0, 0);
   ctx.clearRect(0, 0, SCREEN_W, SCREEN_H);
 
@@ -684,7 +700,7 @@ function drawClockOverlay(ctx: CanvasRenderingContext2D, timestamp: number, isLi
   // Live digital readout under the dial.
   const pad = (value: number) => String(value).padStart(2, "0");
   const digital = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-  ctx.fillStyle = "#f2f4f6";
+  ctx.fillStyle = _isLight ? "#1c1c1e" : "#f2f4f6";
   ctx.font = '400 56px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -695,45 +711,54 @@ export function createMacBookScene(
   host: HTMLElement,
   reducedMotion = false,
   isLight = false,
+  options: MacBookSceneOptions = {},
 ): MacBookScene {
+  const isMobile = Boolean(options.isMobile);
+  const targetFPS = options.targetFPS ?? (isMobile ? 30 : 0);
+  const frameInterval = targetFPS > 0 ? 1000 / targetFPS : 0;
+  const onProgress = options.onProgress;
+  const onIntroProgress = options.onIntroProgress;
+
   const disposables: Array<{ dispose: () => void }> = [];
   const track = <T extends { dispose: () => void }>(item: T) => {
     disposables.push(item);
     return item;
   };
 
+  const dpr = window.devicePixelRatio || 1;
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: !isMobile || dpr < 1.5,
     alpha: true,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: !isMobile,
     powerPreference: "high-performance",
   });
-  const basePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const basePixelRatio = isMobile ? Math.min(dpr, 1.25) : Math.min(dpr, 2);
   let pixelRatio = basePixelRatio;
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 120);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 120);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  let environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.22;
+  scene.environmentIntensity = isLight ? 0.15 : 0.22;
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.08));
   const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+  keyLight.name = "keyLight";
   keyLight.position.set(7, 13, 8);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
   keyLight.shadow.camera.near = 1;
   keyLight.shadow.camera.far = 48;
   keyLight.shadow.camera.left = -15;
@@ -749,28 +774,44 @@ export function createMacBookScene(
   const rimLight = new THREE.DirectionalLight(0xffffff, 0.6);
   rimLight.position.set(0, 4, -9);
   scene.add(rimLight);
-  const warmLight = new THREE.PointLight(0xffd9a8, 0.5, 30, 2);
-  warmLight.position.set(-3, 6, 10);
-  scene.add(warmLight);
+  if (!isMobile) {
+    const warmLight = new THREE.PointLight(0xffd9a8, 0.5, 30, 2);
+    warmLight.position.set(-3, 6, 10);
+    scene.add(warmLight);
+  }
 
   const brushed = track(makeBrushedMetal());
   const aluminum = track(
-    new THREE.MeshPhysicalMaterial({
-      color: 0x858c94,
-      metalness: 0.88,
-      roughness: 0.42,
-      roughnessMap: brushed,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.35,
-    }),
+    isMobile
+      ? new THREE.MeshStandardMaterial({
+          color: 0x858c94,
+          metalness: 0.86,
+          roughness: 0.4,
+          roughnessMap: brushed,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0x858c94,
+          metalness: 0.88,
+          roughness: 0.42,
+          roughnessMap: brushed,
+          clearcoat: 0.22,
+          clearcoatRoughness: 0.35,
+        }),
   );
   const deckMaterial = track(
-    new THREE.MeshPhysicalMaterial({
-      color: 0x767d85,
-      metalness: 0.82,
-      roughness: 0.46,
-      roughnessMap: brushed,
-    }),
+    isMobile
+      ? new THREE.MeshStandardMaterial({
+          color: 0x767d85,
+          metalness: 0.82,
+          roughness: 0.46,
+          roughnessMap: brushed,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0x767d85,
+          metalness: 0.82,
+          roughness: 0.46,
+          roughnessMap: brushed,
+        }),
   );
   const keyMaterial = track(
     new THREE.MeshStandardMaterial({ color: 0x202328, metalness: 0.18, roughness: 0.62 }),
@@ -900,7 +941,7 @@ export function createMacBookScene(
 
   // Lid: closed flat, opens to a 112 degree interior angle (68 degrees of travel).
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, 0.045, -DEPTH / 2 + 0.12);
+  lidPivot.position.set(0, 0.185, -DEPTH / 2 + 0.12);
   rig.add(lidPivot);
 
   const lidShell = new THREE.Mesh(track(roundedSlab(WIDTH, DEPTH, 0.22, 0.52, 0.1, 24)), aluminum);
@@ -957,16 +998,24 @@ export function createMacBookScene(
   const screenGeometry = track(roundedPlane(WIDTH - 0.55, DEPTH - 0.5, 0.23));
   const display = new THREE.Mesh(
     screenGeometry,
-    track(new THREE.MeshBasicMaterial({ map: displayTextureRef.current, toneMapped: false })),
+    track(
+      new THREE.MeshBasicMaterial({
+        map: displayTextureRef.current,
+        toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      }),
+    ),
   );
   display.name = "display";
   display.rotation.x = Math.PI / 2;
-  display.position.set(0, -0.009, DEPTH / 2);
+  display.position.set(0, -0.018, DEPTH / 2);
   lidPivot.add(display);
 
-  // Live clock: a transparent overlay sits a hair in front of the screen so the
+  // Live clock: a transparent overlay sits in front of the screen so the
   // hands can tick without redrawing the whole 1400x980 wallpaper texture.
-  const clock = makeClockOverlay();
+  const clock = makeClockOverlay(isMobile ? 2 : 8);
   const clockTexture = track(clock.texture);
   const clockMaterial = track(
     new THREE.MeshBasicMaterial({
@@ -974,26 +1023,31 @@ export function createMacBookScene(
       transparent: true,
       depthWrite: false,
       toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     }),
   );
   const clockMesh = new THREE.Mesh(screenGeometry, clockMaterial);
   clockMesh.name = "clock-overlay";
-  // Sits a hair in front of the display, sharing its full surface so the
+  // Sits in front of the display, sharing its full surface so the
   // hand coordinates line up exactly with the dial drawn into the texture.
-  clockMesh.position.set(0, 0, 0.006);
+  clockMesh.position.set(0, 0, 0.012);
   display.add(clockMesh);
 
   const clockCtx = clock.ctx;
   let clockSeconds = 0;
   let clockTimestamp = Date.now();
   let lastClockDraw = -Infinity;
-  const drawClock = (timestamp: number, isLight = false) => {
-    if (timestamp - lastClockDraw < 50) return;
+  const clockDrawInterval = isMobile ? 200 : 50;
+  const drawClock = (timestamp: number, isLight = false): boolean => {
+    if (timestamp - lastClockDraw < clockDrawInterval) return false;
     if (clockCtx) drawClockOverlay(clockCtx, timestamp, isLight);
     clockTexture.needsUpdate = true;
     clockSeconds = new Date(timestamp).getSeconds();
     clockTimestamp = timestamp;
     lastClockDraw = timestamp;
+    return true;
   };
   drawClock(Date.now(), isLight);
 
@@ -1111,6 +1165,8 @@ export function createMacBookScene(
   const logoPosition = new THREE.Vector3();
   const toCamera = new THREE.Vector3();
   const screenCenter = new THREE.Vector3();
+  const clockCenter = new THREE.Vector3();
+  const logoCenter = new THREE.Vector3();
   const screenNormalVector = new THREE.Vector3();
   const basePosition = new THREE.Vector3();
   const baseTarget = new THREE.Vector3();
@@ -1120,6 +1176,12 @@ export function createMacBookScene(
   let aspect = 1;
   let lockedTargetScale = 0;
   let introTargetScaleLocked = false;
+  let externalIntroProgress = 0;
+
+  const setIntroProgress = (progress: number) => {
+    externalIntroProgress = clamp01(progress);
+    if (onIntroProgress) onIntroProgress(externalIntroProgress);
+  };
 
   function apply(progress: number) {
     const t = clamp01(progress);
@@ -1131,12 +1193,15 @@ export function createMacBookScene(
     // The spin then picks up where the old timeline began. Portrait/mobile
     // keeps the original single-stage opening.
     const intro = laptop && !reducedMotion ? smoothstep(clamp01(t / INTRO_END)) : 0;
+    // Use external intro progress for MacBook upward translation during intro phase
+    const introTranslateProgress = externalIntroProgress > 0 ? externalIntroProgress : intro;
     const spinStart = laptop ? INTRO_END : 0;
     // Finish the product-shot turn and lid open while there is still stage
-    // runway left for the display dive. The zoom must reach full-screen
-    // before the crossfade begins, not on the very last pixel of scroll.
-    const spin = easeInOutCubic(clamp01((t - spinStart) / (0.62 - spinStart)));
-    const zoom = reducedMotion ? 0 : smoothstep(clamp01((t - 0.62) / 0.23));
+    // runway left for the display dive.
+    const spin = easeInOutCubic(clamp01((t - spinStart) / (OPEN_END - spinStart)));
+    const zoom = reducedMotion
+      ? 0
+      : smoothstep(clamp01((t - OPEN_END) / (ZOOM_END - OPEN_END)));
 
     // Reset the locked intro scale when scrolling back before the intro phase.
     if (t < INTRO_END * 0.5) {
@@ -1155,12 +1220,22 @@ export function createMacBookScene(
       THREE.MathUtils.degToRad(ry),
       THREE.MathUtils.degToRad(rz),
     );
-    rig.position.y = -0.12 + 0.12 * spin;
+    // During intro phase (0 to INTRO_END): translate MacBook upward to center vertically
+    // Starting position: x=0, y=-0.8, z=0 (well below center, near bottom of viewport)
+    // End position: x=0, y=0, z=0 (vertically centered on screen)
+    const introProgress = Math.min(introTranslateProgress, 1);
+    rig.position.x = 0;
+    rig.position.y = -0.8 + 0.8 * introProgress; // -0.8 → 0 (strong upward movement)
+    rig.position.z = 0;
+    
+    // During spin phase, add the spin-based vertical rise
+    rig.position.y += 0.12 * spin;
 
     // Cover follows the same eased turn, so the lid opens through the whole
     // spin rather than waiting for it to settle.
     const lidDeg = FINAL_LID_ANGLE * spin;
     lidPivot.rotation.x = THREE.MathUtils.degToRad(lidDeg);
+    display.visible = spin > 0.04;
     shadowMaterial.opacity = 0.42 * smoothstep(clamp01(t * 1.6)) * (1 - zoom * 0.75);
 
     rig.updateMatrixWorld(true);
@@ -1169,6 +1244,7 @@ export function createMacBookScene(
     // around the rig origin, so its lowest world-space point moves with every
     // rotation; keep the table top just below that point (and follow its
     // horizontal footprint) instead of leaving it at a fixed world height.
+    // Table stays with MacBook - no vertical offset during zoom.
     const chassisBox = base.geometry.boundingBox;
     if (chassisBox) {
       chassisBounds.copy(chassisBox).applyMatrix4(base.matrixWorld);
@@ -1179,6 +1255,7 @@ export function createMacBookScene(
         debug.tableY,
         (chassisBounds.min.z + chassisBounds.max.z) * 0.5,
       );
+      tableRig.visible = zoom < 0.75;
     }
 
     rig.getWorldQuaternion(worldQuaternion);
@@ -1192,38 +1269,120 @@ export function createMacBookScene(
     screenCenter.set(0, -0.009, DEPTH / 2);
     lidPivot.localToWorld(screenCenter);
 
+    // Compute clock face center in world coordinates for precise camera targeting
+    // Clock is at V=448/980 ≈ 45.7% from top in texture, not centered vertically
+    // Display geometry: (WIDTH - 0.55) x (DEPTH - 0.5), rotated PI/2 around X
+    // Clock local Y in ShapeGeometry space: (448/980 - 0.5) * (DEPTH - 0.5)
+    // In lidPivot local: (0, display.position.y, display.position.z - CLOCK_LOCAL_Y)
+    clockCenter.set(0, -0.018, DEPTH / 2 - CLOCK_LOCAL_Y);
+    lidPivot.localToWorld(clockCenter);
+
+    // Compute logo center (Timmy Cheng logo on lid) for intro phase centering
+    // Logo is at (0, 0.243, DEPTH / 2) in lidPivot local space
+    logoCenter.set(0, 0.243, DEPTH / 2);
+    lidPivot.localToWorld(logoCenter);
+
     // Product-shot framing: rise and pull back while the lid opens, then dolly
     // into the display once the laptop has settled into its final pose.
     const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+    const tanHalfFov = Math.tan(halfFov);
     const fitHalfHeight = 5.4 + 2.8 * spin;
     const viewDistance = Math.max(
-      7.8 / (Math.tan(halfFov) * aspect),
-      fitHalfHeight / Math.tan(halfFov),
+      7.8 / (tanHalfFov * aspect),
+      fitHalfHeight / tanHalfFov,
     );
     const elevation = THREE.MathUtils.degToRad(19 + 7 * spin);
-    basePosition.set(0, Math.sin(elevation) * viewDistance, Math.cos(elevation) * viewDistance);
-    baseTarget.set(0, -0.2 + 3.4 * spin, 0);
 
-    // Pull back far enough to frame the whole display. On landscape screens
-    // the camera comes in tighter so the display itself — not just the wide
-    // canvas box around it — reaches the viewport edges at full zoom; on
-    // portrait the canvas is cover-scaled, so keep more room or the dial gets
-    // cropped away at the sides.
-    const portrait = !laptop;
-    const frameFactor = portrait ? 1.08 : 1.22;
-    const closeDistance = Math.max(
-      9,
-      ((WIDTH - 0.55) / (2 * Math.tan(halfFov) * aspect)) * frameFactor,
-    );
-    closePosition.copy(screenCenter).addScaledVector(screenNormalVector, closeDistance);
+    // Compute closeDistance so the monitor fits the user's viewport cleanly:
+    // - On landscape viewports, fit the screen panel edge-to-edge while keeping
+    //   the clock dial and digital readout comfortably inside the frame.
+    // - On portrait viewports, frame wide enough for the full clock dial.
+    const screenMeshWidth = WIDTH - 0.55;
+    const screenMeshHeight = DEPTH - 0.5;
+    const dHeight = screenMeshHeight / 2 / tanHalfFov;
+    const dWidth = screenMeshWidth / 2 / (tanHalfFov * aspect);
+    const closeDistance =
+      aspect >= 1
+        ? Math.min(dHeight * 1.06, dWidth * 1.02)
+        : Math.max(dHeight * 1.04, 6.6 / 2 / (tanHalfFov * aspect));
+    // Use clockCenter for camera position during zoom so the clock stays centered
+    closePosition.copy(clockCenter).addScaledVector(screenNormalVector, closeDistance);
+
+    // Lightweight bounding-sphere distance (avoids per-frame scene graph traversal)
+    const sceneRadius = 7.4 + 1.1 * spin;
+    const verticalDistance = (sceneRadius * 1.35) / Math.sin(halfFov);
+    const horizontalDistance = (sceneRadius * 1.35) / Math.sin(halfFov * aspect);
+    const minCameraDistance = Math.max(verticalDistance, horizontalDistance);
+
+    // Camera position with dynamic fit - aim higher at spin=0 so the MacBook
+    // sits lower in the viewport, clear of the hero copy above it.
+    const cameraDistance = Math.max(viewDistance, minCameraDistance);
+    const startTargetY = laptop ? 5.0 : 8.3; // Moved lower to clear "Scroll" text
+    const endTargetY = 3.05;
+    basePosition.set(0, Math.sin(elevation) * cameraDistance, Math.cos(elevation) * cameraDistance);
+    
+    // Camera target with smooth phase transitions
+    // Phase 1 (0 to INTRO_END): Fixed at startTargetY (no introRise in target)
+    // Phase 2 (INTRO_END to OPEN_END): Track logoCenter in 3D for smooth camera following
+    // Phase 3 (OPEN_END to ZOOM_END): Transition to clockCenter
+    
+    // Compute baseTargetY for non-spin phases
+    const introRise = 1.8 * Math.min(introTranslateProgress, 1);
+    const baseTargetY = startTargetY + (endTargetY - startTargetY) * spin + introRise;
+    
+    if (t < INTRO_END) {
+      // Phase 1: Intro zoom - fixed target at startTargetY (no introRise)
+      baseTarget.set(0, startTargetY, 0);
+    } else if (t <= OPEN_END) {
+      // Phase 2: Spin - track logoCenter in 3D for smooth camera following
+      baseTarget.copy(logoCenter);
+    } else {
+      // Phase 3+: Zoom - use computed baseTargetY
+      baseTarget.set(0, baseTargetY, 0);
+    }
+
+    // Smoothly dolly from base framing into the center of the monitor screen (clock center)
     camera.position.lerpVectors(basePosition, closePosition, zoom);
-    cameraTarget.lerpVectors(baseTarget, screenCenter, zoom);
-    // Nudge the look-at point up so the display sits a little lower in frame:
-    // the side edges stay full-bleed while the "Timer" wordmark clears the
-    // navbar and the digital readout clears the bottom edge.
-    if (!portrait) cameraTarget.y += 0.5 * zoom;
+
+    // Camera targeting with smooth phase transitions:
+    // Phase 1 (0 to INTRO_END): Fixed at baseTarget (startTargetY, no steering)
+    // Phase 2 (INTRO_END to OPEN_END): Track logoCenter in 3D
+    // Phase 3 (OPEN_END to ZOOM_END): Smooth transition from logoCenter to clockCenter
+    let cameraTargetProgress: number;
+    let targetPoint: THREE.Vector3;
+
+    if (t < INTRO_END) {
+      // Phase 1: Intro zoom - NO steering at start, smooth transition to logoCenter at end
+      // baseTarget at this phase = (0, startTargetY, 0)
+      // At INTRO_END, we want to be at logoCenter, so interpolate
+      const introEndProgress = smoothstep(clamp01(t / INTRO_END));
+      cameraTargetProgress = introEndProgress;
+      targetPoint = logoCenter;
+    } else if (t < OPEN_END) {
+      // Phase 2: Spin - track logoCenter in 3D
+      cameraTargetProgress = 1;
+      targetPoint = logoCenter;
+    } else if (t < ZOOM_END) {
+      // Phase 3: Final zoom - smooth transition from logoCenter to clockCenter
+      cameraTargetProgress = smoothstep(clamp01((t - OPEN_END) / (ZOOM_END - OPEN_END)));
+      targetPoint = clockCenter;
+    } else {
+      // Past zoom end - stay at clock center
+      cameraTargetProgress = 1;
+      targetPoint = clockCenter;
+    }
+
+    // Interpolate camera target from baseTarget to the target point
+    // At Phase 2 start (INTRO_END): baseTarget = logoCenter (set above), so lerp(logoCenter, logoCenter, 1) = logoCenter ✓
+    // At Phase 3 start (OPEN_END): baseTarget = logoCenter (copied during spin), lerp(logoCenter, clockCenter, 0) = logoCenter ✓
+    cameraTarget.lerpVectors(baseTarget, targetPoint, cameraTargetProgress);
     camera.lookAt(cameraTarget);
-    camera.updateMatrixWorld();
+
+    // Ensure smooth camera position transition at OPEN_END
+    // At zoom start, camera position should match the base framing
+    if (t >= OPEN_END && zoom < 0.01) {
+      camera.position.copy(basePosition);
+    }
 
     // Laptop intro: the camera holds the opening framing while the canvas is
     // scaled up until the closed MacBook covers about 60% of the page width.
@@ -1278,57 +1437,18 @@ export function createMacBookScene(
     // from the live layout rect every frame. The crossfade back to the page
     // (and the canvas opacity) is owned by MacBook.tsx; here we only keep the
     // canvas covering the viewport while the zoom is applied.
-    const sceneHost = host.parentElement;
-    if (!reducedMotion && sceneHost) {
-      const rect = sceneHost.getBoundingClientRect();
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-
-      if (zoom <= 0.001) {
-        if (introScale > 1.0005) {
-          host.style.transform = `scale(${introScale.toFixed(4)})`;
-          host.style.zIndex = "";
-          const targetRatio = Math.min(2.5, basePixelRatio * introScale);
-          if (Math.abs(targetRatio - pixelRatio) > 0.01) {
-            pixelRatio = targetRatio;
-            renderer.setPixelRatio(pixelRatio);
-          }
-        } else {
-          host.style.transform = "";
-          host.style.zIndex = "";
-          if (Math.abs(pixelRatio - basePixelRatio) > 0.01) {
-            pixelRatio = basePixelRatio;
-            renderer.setPixelRatio(pixelRatio);
-          }
-        }
-      } else if (rect.width > 0 && rect.height > 0) {
-        const coverScale = Math.max(viewportWidth / rect.width, viewportHeight / rect.height);
-        const scale = 1 + (coverScale - 1) * zoom;
-        // Only apply viewport-centering translation once zoom is large enough
-        // to matter; at tiny zoom this keeps the transform continuous with the
-        // intro branch (which uses a pure scale around the scene center).
-        const translationThreshold = 0.01;
-        const translateX =
-          zoom > translationThreshold
-            ? (viewportWidth / 2 - (rect.left + rect.width / 2)) * zoom
-            : 0;
-        const translateY =
-          zoom > translationThreshold
-            ? (viewportHeight / 2 - (rect.top + rect.height / 2)) * zoom
-            : 0;
-        host.style.transform = `translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-        host.style.zIndex = "35";
-
-        // Render the upscaled canvas at extra resolution so the full-bleed
-        // display stays crisp. Interpolate pixel ratio from basePixelRatio
-        // (at zoom=0) to basePixelRatio * coverScale (at zoom=1), never below
-        // basePixelRatio.
-        const targetRatio = Math.min(
-          2,
-          Math.max(basePixelRatio, basePixelRatio * (1 + (coverScale - 1) * zoom)),
-        );
+    if (!reducedMotion && !isMobile) {
+      if (zoom <= 0.001 && introScale > 1.0005) {
+        host.style.transform = `scale(${introScale.toFixed(4)})`;
+        const targetRatio = Math.min(2.5, basePixelRatio * introScale);
         if (Math.abs(targetRatio - pixelRatio) > 0.01) {
           pixelRatio = targetRatio;
+          renderer.setPixelRatio(pixelRatio);
+        }
+      } else {
+        if (host.style.transform) host.style.transform = "";
+        if (Math.abs(pixelRatio - basePixelRatio) > 0.01) {
+          pixelRatio = basePixelRatio;
           renderer.setPixelRatio(pixelRatio);
         }
       }
@@ -1377,24 +1497,40 @@ export function createMacBookScene(
   let target = reducedMotion ? 1 : 0;
   let current = target;
   let last = performance.now();
+  let lastRender = -Infinity;
   let frame = 0;
   let clockTimer = 0;
+  let needsInitialRender = true;
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    // Clamp the step so a stalled frame can't jump the animation, but keep
-    // enough headroom that slow (software) WebGL still catches up on scroll —
-    // otherwise the reverse zoom crawls while the full-bleed canvas upscales.
+    if (frameInterval > 0 && now - lastRender < frameInterval) {
+      return;
+    }
     const delta = Math.min((now - last) / 1000, 0.2);
     last = now;
-    current += (target - current) * (1 - Math.exp(-delta * 7));
-    if (Math.abs(target - current) < 0.0005) current = target;
-    drawClock(Date.now());
-    apply(current);
-    // Once the page has fully taken over, the canvas is invisible. Rendering
-    // it at 2× while it sits at opacity 0 is expensive enough to stall frames
-    // (and the live clock) on software WebGL, so idle until scroll moves again.
-    if (!(target >= 0.999 && current >= 0.999)) renderer.render(scene, camera);
+
+    const prev = current;
+    const isMoving = Math.abs(target - current) >= 0.0005;
+    if (isMoving) {
+      current += (target - current) * (1 - Math.exp(-delta * 7));
+      if (Math.abs(target - current) < 0.0005) current = target;
+    }
+
+    const hidden = target >= 0.999 && current >= 0.999;
+    const clockUpdated = !hidden && drawClock(Date.now(), isLight);
+    const poseChanged = isMoving || Math.abs(current - prev) > 0 || needsInitialRender;
+
+    if (poseChanged) {
+      apply(current);
+      onProgress?.(current);
+      needsInitialRender = false;
+    }
+
+    if (!hidden && (poseChanged || clockUpdated)) {
+      lastRender = now;
+      renderer.render(scene, camera);
+    }
   }
 
   if (!reducedMotion) {
@@ -1441,6 +1577,12 @@ export function createMacBookScene(
       }
       // Update the returned displayTexture reference (using a mutable container)
       displayTextureRef.current = newDisplayTexture;
+      // Update environment map for new theme
+      const newEnvironment = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      environment.dispose();
+      environment = newEnvironment;
+      scene.environment = environment.texture;
+      scene.environmentIntensity = isLight ? 0.15 : 0.22;
       // Force a render to ensure the new texture is displayed
       renderer.render(scene, camera);
       // Update clock overlay for new theme
@@ -1456,6 +1598,7 @@ export function createMacBookScene(
     debug,
     displayTexture: displayTextureRef.current,
     clockCanvas: clock.canvas,
+    scene,
     setTheme: (newIsLight: boolean) => {
       if (newIsLight === isLight) return;
       isLight = newIsLight;
@@ -1473,6 +1616,12 @@ export function createMacBookScene(
       }
       // Update the returned displayTexture reference (using a mutable container)
       displayTextureRef.current = newDisplayTexture;
+      // Update environment map for new theme
+      const newEnvironment = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      environment.dispose();
+      environment = newEnvironment;
+      scene.environment = environment.texture;
+      scene.environmentIntensity = isLight ? 0.15 : 0.22;
       // Force a render to ensure the new texture is displayed
       renderer.render(scene, camera);
       // Update clock overlay for new theme
@@ -1488,6 +1637,9 @@ export function createMacBookScene(
         apply(target);
         renderer.render(scene, camera);
       }
+    },
+    setIntroProgress: (progress: number) => {
+      externalIntroProgress = clamp01(progress);
     },
     dispose: () => {
       cancelAnimationFrame(frame);

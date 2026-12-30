@@ -208,6 +208,7 @@
 .page-content {
   position: relative;
   z-index: 36;
+  background: var(--color-bg);
   /* Pull the content over the last viewport of the pinned stage so the
      full-screen canvas can dissolve in place instead of scrolling away. */
   margin-top: -100vh;
@@ -216,28 +217,18 @@
   will-change: opacity, transform;
 }
 
+/* Ensure About section has proper padding-top to clear fixed navbar (4rem = 64px)
+   and prevent clipping of top content when page-content is pulled up via negative margin */
+.page-content #about {
+  padding-top: 5rem; /* 80px - clears navbar with comfortable spacing */
+}
+
 /* Colour-grade wash that follows the MacBook dissolve: a cool, darkened scrim
    with a light desaturation sits over the incoming page while it rises, then
    resolves to clean colour as the handoff completes. Opacity is driven by the
    scene per frame; this rule only defines the look. */
 .mb-grade {
-  position: fixed;
-  inset: 0;
-  z-index: 37;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(6, 9, 13, 0.9) 0%,
-      rgba(6, 9, 13, 0.52) 26%,
-      rgba(11, 20, 31, 0.16) 58%,
-      rgba(6, 9, 13, 0) 82%
-    ),
-    radial-gradient(120% 90% at 50% 0%, rgba(36, 54, 74, 0.32), transparent 62%);
-  backdrop-filter: saturate(0.58) brightness(0.9) contrast(1.04);
-  -webkit-backdrop-filter: saturate(0.58) brightness(0.9) contrast(1.04);
+  display: none;
 }
 
 /* Force the About reveals on while the incoming page is parked over the
@@ -248,6 +239,41 @@
   transform: none;
   filter: none;
   transition: none;
+}
+
+/* No gradient overlay - clean cross-fade via opacity only.
+   The 3D canvas (host) fades out while #about content fades in over matching background. */
+.page-content[data-handoff="true"]::before {
+  display: none;
+}
+
+/* Ensure About section has proper padding and transparent background during handoff */
+.page-content #about {
+  position: relative;
+  padding-top: 5rem; /* 80px - clears navbar with comfortable spacing */
+  background: transparent;
+}
+
+/* Make page-content background transparent during handoff so the 3D canvas
+   remains fully visible behind the empty About padding until content arrives */
+.page-content[data-handoff="true"] {
+  background: transparent;
+}
+
+/* Only apply solid background once fully revealed */
+.page-content[data-revealed="true"] {
+  background: var(--color-bg);
+}
+
+/* Soft mask on #about during handoff to feather any edge if content scrolls into view early */
+.page-content[data-handoff="true"] #about {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 15%);
+}
+
+.page-content[data-revealed="true"] #about {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* Reduced motion or a failed WebGL context: the hero returns to normal flow,
@@ -338,7 +364,13 @@
 }
 
 .mb-stage {
-  height: 380vh;
+  height: 300vh;
+}
+
+@media (max-width: 640px) {
+  .mb-stage {
+    height: 300vh;
+  }
 }
 
 .mb-stage[data-static="true"] {
@@ -346,11 +378,11 @@
 }
 
 .mb-sticky {
-  position: sticky;
-  top: 0;
-  /* The 3D canvas grows past the viewport edges during the intro push-in and
-     the display zoom; clip both axes at the pinned hero so the takeover never
-     widens the page or spawns an inner scrollbar. */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  /* The 3D canvas fills the full viewport behind the transparent navbar.
+     Clip overflow so the full-bleed takeover never widens the page. */
   overflow: clip;
   display: flex;
   height: 100vh;
@@ -358,7 +390,20 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0.75rem;
-  padding: 9rem 1.25rem 0;
+  /* Increased top padding to ensure Hero heading clears the fixed navbar (4rem = 64px) */
+  padding: 7rem 1.25rem 0;
+  pointer-events: none;
+}
+
+.mb-sticky > * {
+  pointer-events: auto;
+}
+
+.mb-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 40rem);
+  text-align: center;
 }
 
 /* Faint drafting grid behind the product shot — half-size squares that
@@ -437,6 +482,14 @@
   filter: blur(9px);
 }
 
+.mb-canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 .mb-canvas {
   position: absolute;
   inset: 0;
@@ -450,7 +503,7 @@
 }
 
 .mb-scene-vignette {
-  position: absolute;
+  position: fixed;
   right: 14%;
   bottom: -6%;
   left: 14%;
