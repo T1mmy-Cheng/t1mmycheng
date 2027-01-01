@@ -11,6 +11,7 @@ const listeners = new Set<() => void>();
 
 let currentMode: ThemeMode = "system";
 let resolvedDark = false;
+let isInitialized = false;
 
 /** Get the current stored mode (defaults to "system"). */
 export function getThemeMode(): ThemeMode {
@@ -41,15 +42,22 @@ function resolveDark(mode: ThemeMode): boolean {
 /** Apply the resolved dark/light state to the document. */
 function applyResolved(isDark: boolean) {
   resolvedDark = isDark;
-  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  if (typeof document !== "undefined") {
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  }
 }
 
 /** Initialize on client: read storage, apply, start watching. */
-export function initTheme() {
-  if (typeof window === "undefined") return;
+export function initTheme(): () => void {
+  if (typeof window === "undefined") return () => {};
+
+  if (isInitialized) {
+    return () => {};
+  }
 
   currentMode = getThemeMode();
   applyResolved(resolveDark(currentMode));
+  isInitialized = true;
 
   // Watch system preference when in "system" mode.
   const mql = window.matchMedia(MEDIA_QUERY);
@@ -83,6 +91,11 @@ export function isDarkNow(): boolean {
 /** Current mode (not resolved). */
 export function getCurrentMode(): ThemeMode {
   return currentMode;
+}
+
+/** Get the resolved dark state (for SSR/hydration). */
+export function getResolvedDark(): boolean {
+  return resolvedDark;
 }
 
 /** Cycle through Light → Dark. */

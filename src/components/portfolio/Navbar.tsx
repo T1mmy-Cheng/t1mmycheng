@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 import { githubProfile } from "@/data/projects";
 import { cn } from "@/lib/cn";
@@ -56,17 +56,22 @@ const HamburgerCross = ({ isOpen }: { isOpen: boolean }) => {
   );
 };
 
+// Subscribe to theme changes using a synchronous store for SSR compatibility
+function useTheme() {
+  const isDark = useSyncExternalStore(
+    (callback) => onThemeChange(callback),
+    () => isDarkNow(),
+    () => false // SSR fallback - assume dark
+  );
+  return !isDark;
+}
+
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
-  const [themeMode, setThemeMode] = useState<"light" | "dark">("dark");
+  const isLight = useTheme();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuItemsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setThemeMode(isDarkNow() ? "dark" : "light");
-    return onThemeChange(() => setThemeMode(isDarkNow() ? "dark" : "light"));
-  }, []);
 
   useEffect(() => {
     const nodes = sections
@@ -101,22 +106,12 @@ export function Navbar() {
     };
   }, []);
 
-  const getThemeIcon = (mode: "light" | "dark") => {
-    switch (mode) {
-      case "light":
-        return <Sun className="size-5" aria-hidden="true" />;
-      case "dark":
-        return <Moon className="size-5" aria-hidden="true" />;
-    }
+  const getThemeIcon = (isLight: boolean) => {
+    return isLight ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />;
   };
 
-  const getThemeLabel = (mode: "light" | "dark") => {
-    switch (mode) {
-      case "light":
-        return "Light mode";
-      case "dark":
-        return "Dark mode";
-    }
+  const getThemeLabel = (isLight: boolean) => {
+    return isLight ? "Light mode" : "Dark mode";
   };
 
   const handleMenuToggle = () => {
@@ -166,11 +161,11 @@ export function Navbar() {
               "press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg transition-all hover:bg-raised",
               open && "pointer-events-none opacity-0",
             )}
-            aria-label={`Theme: ${getThemeLabel(themeMode)}. Click to cycle.`}
+            aria-label={`Theme: ${getThemeLabel(isLight)}. Click to cycle.`}
             onClick={cycleTheme}
-            title={`Theme: ${getThemeLabel(themeMode)}`}
+            title={`Theme: ${getThemeLabel(isLight)}`}
           >
-            {getThemeIcon(themeMode)}
+            {getThemeIcon(isLight)}
           </button>
           <button
             ref={menuButtonRef}
@@ -192,10 +187,10 @@ export function Navbar() {
         ref={menuItemsRef}
         id="mobile-menu-overlay"
         className={cn(
-          "fixed inset-x-0 bottom-0 top-16 z-50 overflow-hidden bg-bg transition-[opacity,transform,visibility] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden",
+          "fixed inset-x-0 bottom-0 top-16 z-50 origin-top overflow-hidden bg-bg transition-[opacity,transform,visibility] duration-1000 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden",
           open
             ? "visible translate-y-0 opacity-100"
-            : "pointer-events-none invisible -translate-y-6 opacity-0",
+            : "pointer-events-none invisible -translate-y-6 scale-y-95 opacity-0",
         )}
         role="dialog"
         aria-modal={open ? "true" : undefined}
@@ -204,8 +199,8 @@ export function Navbar() {
       >
         <div
           className={cn(
-            "relative z-10 h-full px-6 pt-12 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
-            open ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0",
+            "relative z-10 h-full px-6 pt-12 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]",
+            open ? "translate-y-0 opacity-100" : "-translate-y-10 opacity-0",
           )}
         >
           <nav className="flex flex-col items-start gap-5" aria-label="Mobile">
@@ -214,12 +209,14 @@ export function Navbar() {
                 key={section.id}
                 href={`#${section.id}`}
                 className={cn(
-                  "text-[2.25rem] font-medium leading-none tracking-tight transition-[opacity,transform,color] duration-300",
+                  "text-[2.25rem] font-medium leading-none tracking-tight transition-[opacity,transform,color] duration-1000",
                   active === section.id ? "text-fg" : "text-muted hover:text-fg",
-                  open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0",
+                  open ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0",
                 )}
                 onClick={() => setOpen(false)}
-                style={{ transitionDelay: open ? `${index * 55 + 90}ms` : "0ms" }}
+                style={{
+                  transitionDelay: open ? `${index * 100 + 100}ms` : `${(sections.length - index) * 55}ms`,
+                }}
               >
                 {section.label}
               </a>
@@ -229,8 +226,8 @@ export function Navbar() {
               target="_blank"
               rel="noreferrer noopener"
               className={cn(
-                "text-[2.25rem] font-medium leading-none tracking-tight text-muted transition-[opacity,transform,color] duration-300 hover:text-fg",
-                open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0",
+                "text-[2.25rem] font-medium leading-none tracking-tight text-muted transition-[opacity,transform,color] duration-500 hover:text-fg",
+                open ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0",
               )}
               onClick={() => setOpen(false)}
               style={{ transitionDelay: open ? `${sections.length * 55 + 90}ms` : "0ms" }}

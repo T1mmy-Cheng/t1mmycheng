@@ -1,11 +1,11 @@
 import { i as __toESM } from "../_runtime.mjs";
 import { q as require_react, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as CodeXml, i as Cpu, n as Sun, o as CircuitBoard, r as Moon, s as ArrowUpRight } from "../_libs/lucide-react.mjs";
-import { a as resetScrollToTop, i as onThemeChange, n as cycleTheme, o as resetScrollToTopIfIdle, r as isDarkNow } from "./router-CY2mEARY.mjs";
+import { a as resetScrollToTop, i as onThemeChange, n as cycleTheme, o as resetScrollToTopIfIdle, r as isDarkNow } from "./router-I3uy6g_k.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
-import { C as Quaternion, D as Shape, E as Scene, O as ShapeGeometry, S as PointLight, T as SRGBColorSpace, _ as MeshPhysicalMaterial, a as AmbientLight, b as PerspectiveCamera, c as CircleGeometry, d as ExtrudeGeometry, f as Group, g as MeshBasicMaterial, h as Mesh, i as WebGLRenderer, k as Vector3, l as CylinderGeometry, m as MathUtils, n as RoomEnvironment, o as Box3, p as InstancedMesh, r as PMREMGenerator, s as CanvasTexture, t as RoundedBoxGeometry, u as DirectionalLight, v as MeshStandardMaterial, w as RepeatWrapping, x as PlaneGeometry, y as Object3D } from "../_libs/three.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-DZOwVuaS.js
+import { A as Vector3, C as PointLight, D as Scene, E as SRGBColorSpace, O as Shape, S as PlaneGeometry, T as RepeatWrapping, _ as MeshBasicMaterial, a as AmbientLight, b as Object3D, c as CircleGeometry, d as ExtrudeGeometry, f as Group, g as Mesh, h as MathUtils, i as WebGLRenderer, k as ShapeGeometry, l as CylinderGeometry, m as LinearFilter, n as RoomEnvironment, o as Box3, p as InstancedMesh, r as PMREMGenerator, s as CanvasTexture, t as RoundedBoxGeometry, u as DirectionalLight, v as MeshPhysicalMaterial, w as Quaternion, x as PerspectiveCamera, y as MeshStandardMaterial } from "../_libs/three.mjs";
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-Cp8UWMt1.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var githubProfile = "https://github.com/T1mmy-Cheng";
@@ -534,11 +534,13 @@ function makeSpeakerGrille() {
 		}
 	});
 }
-function makeShadow() {
+function makeShadow(isLight = false) {
 	return makeTexture(256, 256, (ctx) => {
+		const shadowColor = isLight ? "rgba(0,0,0,0.3)" : "rgba(0,0,0,0.82)";
+		const midColor = isLight ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.34)";
 		const gradient = ctx.createRadialGradient(128, 128, 12, 128, 128, 126);
-		gradient.addColorStop(0, "rgba(0,0,0,0.82)");
-		gradient.addColorStop(.55, "rgba(0,0,0,0.34)");
+		gradient.addColorStop(0, shadowColor);
+		gradient.addColorStop(.55, midColor);
 		gradient.addColorStop(1, "rgba(0,0,0,0)");
 		ctx.fillStyle = gradient;
 		ctx.fillRect(0, 0, 256, 256);
@@ -881,12 +883,12 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	}
 	const brushed = track(makeBrushedMetal());
 	const aluminum = track(isMobile ? new MeshStandardMaterial({
-		color: 8752276,
+		color: isLight ? 14014684 : 6252399,
 		metalness: .86,
 		roughness: .4,
 		roughnessMap: brushed
 	}) : new MeshPhysicalMaterial({
-		color: 8752276,
+		color: isLight ? 14014684 : 6252399,
 		metalness: .88,
 		roughness: .42,
 		roughnessMap: brushed,
@@ -894,12 +896,12 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		clearcoatRoughness: .35
 	}));
 	const deckMaterial = track(isMobile ? new MeshStandardMaterial({
-		color: 7765381,
+		color: isLight ? 13028304 : 5199456,
 		metalness: .82,
 		roughness: .46,
 		roughnessMap: brushed
 	}) : new MeshPhysicalMaterial({
-		color: 7765381,
+		color: isLight ? 13028304 : 5199456,
 		metalness: .82,
 		roughness: .46,
 		roughnessMap: brushed,
@@ -907,7 +909,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		clearcoatRoughness: .35
 	}));
 	const keyMaterial = track(new MeshStandardMaterial({
-		color: 2106152,
+		color: isLight ? 3159098 : 2106152,
 		metalness: .18,
 		roughness: .62
 	}));
@@ -1033,8 +1035,12 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		toneMapped: false,
 		polygonOffset: true,
 		polygonOffsetFactor: -1,
-		polygonOffsetUnits: -1
+		polygonOffsetUnits: -1,
+		side: 0
 	})));
+	displayTextureRef.current.minFilter = LinearFilter;
+	displayTextureRef.current.magFilter = LinearFilter;
+	displayTextureRef.current.anisotropy = renderer.capabilities.getMaxAnisotropy();
 	display.name = "display";
 	display.rotation.x = Math.PI / 2;
 	display.position.set(0, -.018, DEPTH / 2);
@@ -1083,6 +1089,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	woodTexture.colorSpace = SRGBColorSpace;
 	const tableTopMaterial = track(new MeshPhysicalMaterial({
 		map: woodTexture,
+		color: isLight ? 14002543 : 2365972,
 		roughness: .56,
 		metalness: .02,
 		clearcoat: .24,
@@ -1096,7 +1103,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	tableTop.receiveShadow = true;
 	tableRig.add(tableTop);
 	const tableSideMaterial = track(new MeshStandardMaterial({
-		color: 2365972,
+		color: isLight ? 9133882 : 2365972,
 		roughness: .74,
 		metalness: .03
 	}));
@@ -1113,7 +1120,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		map: poolTexture,
 		transparent: true,
 		depthWrite: false,
-		opacity: .38,
+		opacity: isLight ? .18 : .38,
 		blending: 2,
 		toneMapped: false
 	}));
@@ -1121,7 +1128,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 	pool.rotation.x = -Math.PI / 2;
 	pool.position.y = .03;
 	tableRig.add(pool);
-	const shadowTexture = track(makeShadow());
+	const shadowTexture = track(makeShadow(isLight));
 	const shadowMaterial = track(new MeshBasicMaterial({
 		map: shadowTexture,
 		transparent: true,
@@ -1415,31 +1422,7 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		clockCanvas: clock.canvas,
 		tableTop,
 		tableRig,
-		base,
-		setTheme: (newIsLight) => {
-			if (newIsLight === isLight) return;
-			isLight = newIsLight;
-			const newDisplayTexture = makeDisplay(isLight);
-			newDisplayTexture.needsUpdate = true;
-			displayTextureRef.current.dispose();
-			const displayMesh = scene.getObjectByName("display");
-			if (displayMesh && displayMesh.material) {
-				const material = displayMesh.material;
-				material.map = newDisplayTexture;
-				material.needsUpdate = true;
-			}
-			displayTextureRef.current = newDisplayTexture;
-			const newEnvironment = pmrem.fromScene(new RoomEnvironment(), .04);
-			environment.dispose();
-			environment = newEnvironment;
-			scene.environment = environment.texture;
-			scene.environmentIntensity = isLight ? .15 : .22;
-			renderer.render(scene, camera);
-			if (clockCtx) {
-				drawClockOverlay(clockCtx, Date.now(), isLight);
-				clockTexture.needsUpdate = true;
-			}
-		}
+		base
 	};
 	return {
 		renderer,
@@ -1450,8 +1433,19 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 		setTheme: (newIsLight) => {
 			if (newIsLight === isLight) return;
 			isLight = newIsLight;
+			aluminum.color.setHex(isLight ? 14014684 : 6252399);
+			deckMaterial.color.setHex(isLight ? 13028304 : 5199456);
+			keyMaterial.color.setHex(isLight ? 3159098 : 2106152);
+			darkMaterial.color.setHex(isLight ? 1118997 : 658189);
+			tableTopMaterial.color.setHex(isLight ? 14002543 : 2365972);
+			tableSideMaterial.color.setHex(isLight ? 9133882 : 2365972);
+			poolMaterial.opacity = isLight ? .18 : .38;
+			scene.environmentIntensity = isLight ? .15 : .22;
 			const newDisplayTexture = makeDisplay(isLight);
 			newDisplayTexture.needsUpdate = true;
+			newDisplayTexture.minFilter = LinearFilter;
+			newDisplayTexture.magFilter = LinearFilter;
+			newDisplayTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 			displayTextureRef.current.dispose();
 			const displayMesh = scene.getObjectByName("display");
 			if (displayMesh && displayMesh.material) {
@@ -1460,16 +1454,18 @@ function createMacBookScene(host, reducedMotion = false, isLight = false, option
 				material.needsUpdate = true;
 			}
 			displayTextureRef.current = newDisplayTexture;
-			const newEnvironment = pmrem.fromScene(new RoomEnvironment(), .04);
-			environment.dispose();
-			environment = newEnvironment;
-			scene.environment = environment.texture;
-			scene.environmentIntensity = isLight ? .15 : .22;
 			renderer.render(scene, camera);
 			if (clockCtx) {
 				drawClockOverlay(clockCtx, Date.now(), isLight);
 				clockTexture.needsUpdate = true;
 			}
+			const newShadowTexture = makeShadow(isLight);
+			newShadowTexture.needsUpdate = true;
+			shadowTexture.dispose();
+			shadowMaterial.map = newShadowTexture;
+			shadowMaterial.needsUpdate = true;
+			apply(current);
+			renderer.render(scene, camera);
 		},
 		setProgress: (progress) => {
 			target = clamp01(progress);
@@ -1509,6 +1505,9 @@ var HANDOFF_START = .5;
 var INTRO_END = .22;
 /** Scroll progress where the spin/lid-open phase ends (matches OPEN_END in macbookScene.ts). */
 var OPEN_END = .5;
+function useTheme$1() {
+	return !(0, import_react.useSyncExternalStore)((callback) => onThemeChange(callback), () => isDarkNow(), () => false);
+}
 function MacBook() {
 	const stageRef = (0, import_react.useRef)(null);
 	const canvasRef = (0, import_react.useRef)(null);
@@ -1516,12 +1515,14 @@ function MacBook() {
 	const hintRef = (0, import_react.useRef)(null);
 	const gradeRef = (0, import_react.useRef)(null);
 	const fadeOverlayRef = (0, import_react.useRef)(null);
-	const [isLight, setIsLight] = (0, import_react.useState)(true);
+	const isLight = useTheme$1();
+	const isLightRef = (0, import_react.useRef)(isLight);
 	const [mounted, setMounted] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
+		isLightRef.current = isLight;
+	}, [isLight]);
+	(0, import_react.useEffect)(() => {
 		setMounted(true);
-		setIsLight(!isDarkNow());
-		return onThemeChange(() => setIsLight(!isDarkNow()));
 	}, []);
 	(0, import_react.useLayoutEffect)(() => {
 		if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
@@ -1546,6 +1547,7 @@ function MacBook() {
 		};
 	}, []);
 	(0, import_react.useEffect)(() => {
+		if (!mounted) return;
 		const stage = stageRef.current;
 		const host = canvasRef.current;
 		if (!stage || !host) return;
@@ -1605,9 +1607,8 @@ function MacBook() {
 		const unsubscribeTheme = onThemeChange(() => {
 			console.log("[MacBook] onThemeChange callback fired");
 			const newIsLight = !isDarkNow();
-			console.log("[MacBook] newIsLight:", newIsLight, "current isLight:", isLight);
-			if (newIsLight !== isLight) {
-				setIsLight(newIsLight);
+			console.log("[MacBook] newIsLight:", newIsLight, "current isLight:", isLightRef.current);
+			if (newIsLight !== isLightRef.current) {
 				console.log("[MacBook] Calling scene.setTheme with:", newIsLight);
 				scene.setTheme(newIsLight);
 				console.log("[MacBook] scene.setTheme returned");
@@ -1706,7 +1707,7 @@ function MacBook() {
 				content.removeAttribute("data-revealed");
 			}
 		};
-	}, []);
+	}, [mounted]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		id: "home",
 		ref: stageRef,
@@ -1729,11 +1730,11 @@ function MacBook() {
 				style: {
 					position: "fixed",
 					inset: 0,
-					background: isLight ? "#f0f1f3" : "#0b0d10",
 					opacity: 0,
 					pointerEvents: "none",
 					zIndex: 15,
-					transition: "opacity 0.4s ease-out, background 0.3s ease"
+					transition: "opacity 0.4s ease-out, background 0.3s ease",
+					background: isLight ? "#f0f1f3" : "#0b0d10"
 				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -1849,16 +1850,15 @@ var HamburgerCross = ({ isOpen }) => {
 		]
 	});
 };
+function useTheme() {
+	return !(0, import_react.useSyncExternalStore)((callback) => onThemeChange(callback), () => isDarkNow(), () => false);
+}
 function Navbar() {
 	const [open, setOpen] = (0, import_react.useState)(false);
 	const [active, setActive] = (0, import_react.useState)("home");
-	const [themeMode, setThemeMode] = (0, import_react.useState)("dark");
+	const isLight = useTheme();
 	const menuButtonRef = (0, import_react.useRef)(null);
 	const menuItemsRef = (0, import_react.useRef)(null);
-	(0, import_react.useEffect)(() => {
-		setThemeMode(isDarkNow() ? "dark" : "light");
-		return onThemeChange(() => setThemeMode(isDarkNow() ? "dark" : "light"));
-	}, []);
 	(0, import_react.useEffect)(() => {
 		const nodes = sections.map((section) => document.getElementById(section.id)).filter((node) => node !== null);
 		const observer = new IntersectionObserver((entries) => {
@@ -1890,23 +1890,17 @@ function Navbar() {
 			window.removeEventListener("keydown", onKey);
 		};
 	}, []);
-	const getThemeIcon = (mode) => {
-		switch (mode) {
-			case "light": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, {
-				className: "size-5",
-				"aria-hidden": "true"
-			});
-			case "dark": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, {
-				className: "size-5",
-				"aria-hidden": "true"
-			});
-		}
+	const getThemeIcon = (isLight) => {
+		return isLight ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, {
+			className: "size-5",
+			"aria-hidden": "true"
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, {
+			className: "size-5",
+			"aria-hidden": "true"
+		});
 	};
-	const getThemeLabel = (mode) => {
-		switch (mode) {
-			case "light": return "Light mode";
-			case "dark": return "Dark mode";
-		}
+	const getThemeLabel = (isLight) => {
+		return isLight ? "Light mode" : "Dark mode";
 	};
 	const handleMenuToggle = () => {
 		setOpen((prev) => !prev);
@@ -1945,10 +1939,10 @@ function Navbar() {
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						className: cn("press inline-flex size-11 items-center justify-center rounded-full border border-line text-fg transition-all hover:bg-raised", open && "pointer-events-none opacity-0"),
-						"aria-label": `Theme: ${getThemeLabel(themeMode)}. Click to cycle.`,
+						"aria-label": `Theme: ${getThemeLabel(isLight)}. Click to cycle.`,
 						onClick: cycleTheme,
-						title: `Theme: ${getThemeLabel(themeMode)}`,
-						children: getThemeIcon(themeMode)
+						title: `Theme: ${getThemeLabel(isLight)}`,
+						children: getThemeIcon(isLight)
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						ref: menuButtonRef,
 						type: "button",
@@ -1966,27 +1960,27 @@ function Navbar() {
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			ref: menuItemsRef,
 			id: "mobile-menu-overlay",
-			className: cn("fixed inset-x-0 bottom-0 top-16 z-50 overflow-hidden bg-bg transition-[opacity,transform,visibility] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden", open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-6 opacity-0"),
+			className: cn("fixed inset-x-0 bottom-0 top-16 z-50 origin-top overflow-hidden bg-bg transition-[opacity,transform,visibility] duration-1000 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden", open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-6 scale-y-95 opacity-0"),
 			role: "dialog",
 			"aria-modal": open ? "true" : void 0,
 			"aria-hidden": !open,
 			"aria-label": "Navigation menu",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: cn("relative z-10 h-full px-6 pt-12 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]", open ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0"),
+				className: cn("relative z-10 h-full px-6 pt-12 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]", open ? "translate-y-0 opacity-100" : "-translate-y-10 opacity-0"),
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 					className: "flex flex-col items-start gap-5",
 					"aria-label": "Mobile",
 					children: [sections.map((section, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 						href: `#${section.id}`,
-						className: cn("text-[2.25rem] font-medium leading-none tracking-tight transition-[opacity,transform,color] duration-300", active === section.id ? "text-fg" : "text-muted hover:text-fg", open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"),
+						className: cn("text-[2.25rem] font-medium leading-none tracking-tight transition-[opacity,transform,color] duration-1000", active === section.id ? "text-fg" : "text-muted hover:text-fg", open ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0"),
 						onClick: () => setOpen(false),
-						style: { transitionDelay: open ? `${index * 55 + 90}ms` : "0ms" },
+						style: { transitionDelay: open ? `${index * 100 + 100}ms` : `${(sections.length - index) * 55}ms` },
 						children: section.label
 					}, section.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 						href: githubProfile,
 						target: "_blank",
 						rel: "noreferrer noopener",
-						className: cn("text-[2.25rem] font-medium leading-none tracking-tight text-muted transition-[opacity,transform,color] duration-300 hover:text-fg", open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"),
+						className: cn("text-[2.25rem] font-medium leading-none tracking-tight text-muted transition-[opacity,transform,color] duration-500 hover:text-fg", open ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0"),
 						onClick: () => setOpen(false),
 						style: { transitionDelay: open ? `${sections.length * 55 + 90}ms` : "0ms" },
 						children: "GitHub"

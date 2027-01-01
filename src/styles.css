@@ -231,6 +231,14 @@
   display: none;
 }
 
+.mb-fade-overlay {
+  background: #0b0d10;
+}
+
+[data-theme="light"] .mb-fade-overlay {
+  background: #f0f1f3;
+}
+
 /* Force the About reveals on while the incoming page is parked over the
    dissolving canvas; otherwise the crossfade would land on empty spacing.
    Sections below About keep their own observers and animate in normally. */

@@ -2,7 +2,7 @@ import { i as __toESM } from "../_runtime.mjs";
 import { _ as lazyRouteComponent, b as useRouter, d as Scripts, f as HeadContent, g as Outlet, h as createRouter, p as useRouterState, q as require_react, v as createFileRoute, x as require_jsx_runtime, y as createRootRoute } from "../_libs/@tanstack/react-router+[...].mjs";
 import { t as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-CY2mEARY.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-I3uy6g_k.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var __defProp = Object.defineProperty;
@@ -426,12 +426,13 @@ function ScrollToTop() {
 	}, [pathname, hash]);
 	return null;
 }
-var styles_default = "/assets/styles-CisQNE_1.css";
+var styles_default = "/assets/styles-BZ6JAgUq.css";
 var STORAGE_KEY = "portfolio-theme";
 var MEDIA_QUERY = "(prefers-color-scheme: dark)";
 var listeners = /* @__PURE__ */ new Set();
 var currentMode = "system";
 var resolvedDark = false;
+var isInitialized = false;
 /** Get the current stored mode (defaults to "system"). */
 function getThemeMode() {
 	if (typeof window === "undefined") return "system";
@@ -458,13 +459,15 @@ function resolveDark(mode) {
 /** Apply the resolved dark/light state to the document. */
 function applyResolved(isDark) {
 	resolvedDark = isDark;
-	document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+	if (typeof document !== "undefined") document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
 }
 /** Initialize on client: read storage, apply, start watching. */
 function initTheme() {
-	if (typeof window === "undefined") return;
+	if (typeof window === "undefined") return () => {};
+	if (isInitialized) return () => {};
 	currentMode = getThemeMode();
 	applyResolved(resolveDark(currentMode));
+	isInitialized = true;
 	const mql = window.matchMedia(MEDIA_QUERY);
 	const handler = () => {
 		if (currentMode === "system") {
@@ -556,7 +559,7 @@ var Route$1 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter = () => import("./routes-DZOwVuaS.mjs");
+var $$splitComponentImporter = () => import("./routes-Cp8UWMt1.mjs");
 var rootRouteChildren = { IndexRoute: createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter, "component") }).update({
 	id: "/",
 	path: "/",

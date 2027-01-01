@@ -361,11 +361,13 @@ function makeSpeakerGrille() {
   });
 }
 
-function makeShadow() {
+function makeShadow(isLight = false) {
   return makeTexture(256, 256, (ctx) => {
+    const shadowColor = isLight ? "rgba(0,0,0,0.3)" : "rgba(0,0,0,0.82)";
+    const midColor = isLight ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.34)";
     const gradient = ctx.createRadialGradient(128, 128, 12, 128, 128, 126);
-    gradient.addColorStop(0, "rgba(0,0,0,0.82)");
-    gradient.addColorStop(0.55, "rgba(0,0,0,0.34)");
+    gradient.addColorStop(0, shadowColor);
+    gradient.addColorStop(0.55, midColor);
     gradient.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 256);
@@ -796,13 +798,13 @@ export function createMacBookScene(
   const aluminum = track(
     isMobile
       ? new THREE.MeshStandardMaterial({
-          color: 0x858c94,
+          color: isLight ? 0xd5d8dc : 0x5f676f,
           metalness: 0.86,
           roughness: 0.4,
           roughnessMap: brushed,
         })
       : new THREE.MeshPhysicalMaterial({
-          color: 0x858c94,
+          color: isLight ? 0xd5d8dc : 0x5f676f,
           metalness: 0.88,
           roughness: 0.42,
           roughnessMap: brushed,
@@ -814,13 +816,13 @@ export function createMacBookScene(
   const deckMaterial = track(
     isMobile
       ? new THREE.MeshStandardMaterial({
-          color: 0x767d85,
+          color: isLight ? 0xc6cbd0 : 0x4f5660,
           metalness: 0.82,
           roughness: 0.46,
           roughnessMap: brushed,
         })
       : new THREE.MeshPhysicalMaterial({
-          color: 0x767d85,
+          color: isLight ? 0xc6cbd0 : 0x4f5660,
           metalness: 0.82,
           roughness: 0.46,
           roughnessMap: brushed,
@@ -829,7 +831,11 @@ export function createMacBookScene(
         }),
   );
   const keyMaterial = track(
-    new THREE.MeshStandardMaterial({ color: 0x202328, metalness: 0.18, roughness: 0.62 }),
+    new THREE.MeshStandardMaterial({
+      color: isLight ? 0x30343a : 0x202328,
+      metalness: 0.18,
+      roughness: 0.62,
+    }),
   );
   const darkMaterial = track(
     new THREE.MeshStandardMaterial({ color: 0x0a0b0d, metalness: 0.25, roughness: 0.48 }),
@@ -1020,9 +1026,15 @@ export function createMacBookScene(
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -1,
+        // Anti-aliasing for the display texture
+        side: THREE.FrontSide,
       }),
     ),
   );
+  // Enable texture filtering for anti-aliasing on the display
+  displayTextureRef.current.minFilter = THREE.LinearFilter;
+  displayTextureRef.current.magFilter = THREE.LinearFilter;
+  displayTextureRef.current.anisotropy = renderer.capabilities.getMaxAnisotropy();
   display.name = "display";
   display.rotation.x = Math.PI / 2;
   display.position.set(0, -0.018, DEPTH / 2);
@@ -1091,6 +1103,7 @@ export function createMacBookScene(
   const tableTopMaterial = track(
     new THREE.MeshPhysicalMaterial({
       map: woodTexture,
+      color: isLight ? 0xd5a96f : 0x241a14,
       roughness: 0.56,
       metalness: 0.02,
       clearcoat: 0.24,
@@ -1106,7 +1119,11 @@ export function createMacBookScene(
   tableRig.add(tableTop);
 
   const tableSideMaterial = track(
-    new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.74, metalness: 0.03 }),
+    new THREE.MeshStandardMaterial({
+      color: isLight ? 0x8b5f3a : 0x241a14,
+      roughness: 0.74,
+      metalness: 0.03,
+    }),
   );
   const tableEdge = new THREE.Mesh(
     track(new THREE.CylinderGeometry(11, 11, 0.5, isMobile ? 48 : 96, 1, true)),
@@ -1130,7 +1147,7 @@ export function createMacBookScene(
       map: poolTexture,
       transparent: true,
       depthWrite: false,
-      opacity: 0.38,
+      opacity: isLight ? 0.18 : 0.38,
       blending: THREE.AdditiveBlending,
       toneMapped: false,
     }),
@@ -1141,7 +1158,7 @@ export function createMacBookScene(
   tableRig.add(pool);
 
   // Soft contact shadow that rides with the table, just above the wood.
-  const shadowTexture = track(makeShadow());
+  const shadowTexture = track(makeShadow(isLight));
   const shadowMaterial = track(
     new THREE.MeshBasicMaterial({
       map: shadowTexture,
@@ -1598,37 +1615,6 @@ export function createMacBookScene(
     tableTop,
     tableRig,
     base,
-    setTheme: (newIsLight: boolean) => {
-      if (newIsLight === isLight) return;
-      isLight = newIsLight;
-      // Create new display texture with updated theme
-      const newDisplayTexture = makeDisplay(isLight);
-      newDisplayTexture.needsUpdate = true;
-      // Dispose old texture
-      displayTextureRef.current.dispose();
-      // Update display material
-      const displayMesh = scene.getObjectByName("display") as THREE.Mesh;
-      if (displayMesh && displayMesh.material) {
-        const material = displayMesh.material as THREE.MeshBasicMaterial;
-        material.map = newDisplayTexture;
-        material.needsUpdate = true;
-      }
-      // Update the returned displayTexture reference (using a mutable container)
-      displayTextureRef.current = newDisplayTexture;
-      // Update environment map for new theme
-      const newEnvironment = pmrem.fromScene(new RoomEnvironment(), 0.04);
-      environment.dispose();
-      environment = newEnvironment;
-      scene.environment = environment.texture;
-      scene.environmentIntensity = isLight ? 0.15 : 0.22;
-      // Force a render to ensure the new texture is displayed
-      renderer.render(scene, camera);
-      // Update clock overlay for new theme
-      if (clockCtx) {
-        drawClockOverlay(clockCtx, Date.now(), isLight);
-        clockTexture.needsUpdate = true;
-      }
-    },
   };
 
   return {
@@ -1640,9 +1626,26 @@ export function createMacBookScene(
     setTheme: (newIsLight: boolean) => {
       if (newIsLight === isLight) return;
       isLight = newIsLight;
+
+      // Apply theme changes to the complete model, not just the screen texture.
+      // This stays independent of scroll progress and can be applied safely
+      // while the intro/spin/zoom animation is active.
+      aluminum.color.setHex(isLight ? 0xd5d8dc : 0x5f676f);
+      deckMaterial.color.setHex(isLight ? 0xc6cbd0 : 0x4f5660);
+      keyMaterial.color.setHex(isLight ? 0x30343a : 0x202328);
+      darkMaterial.color.setHex(isLight ? 0x111315 : 0x0a0b0d);
+      tableTopMaterial.color.setHex(isLight ? 0xd5a96f : 0x241a14);
+      tableSideMaterial.color.setHex(isLight ? 0x8b5f3a : 0x241a14);
+      poolMaterial.opacity = isLight ? 0.18 : 0.38;
+      scene.environmentIntensity = isLight ? 0.15 : 0.22;
+
       // Create new display texture with updated theme
       const newDisplayTexture = makeDisplay(isLight);
       newDisplayTexture.needsUpdate = true;
+      // Apply anti-aliasing settings to the new texture
+      newDisplayTexture.minFilter = THREE.LinearFilter;
+      newDisplayTexture.magFilter = THREE.LinearFilter;
+      newDisplayTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
       // Dispose old texture
       displayTextureRef.current.dispose();
       // Update display material
@@ -1654,12 +1657,6 @@ export function createMacBookScene(
       }
       // Update the returned displayTexture reference (using a mutable container)
       displayTextureRef.current = newDisplayTexture;
-      // Update environment map for new theme
-      const newEnvironment = pmrem.fromScene(new RoomEnvironment(), 0.04);
-      environment.dispose();
-      environment = newEnvironment;
-      scene.environment = environment.texture;
-      scene.environmentIntensity = isLight ? 0.15 : 0.22;
       // Force a render to ensure the new texture is displayed
       renderer.render(scene, camera);
       // Update clock overlay for new theme
@@ -1667,6 +1664,17 @@ export function createMacBookScene(
         drawClockOverlay(clockCtx, Date.now(), isLight);
         clockTexture.needsUpdate = true;
       }
+      // Update shadow texture for new theme
+      const newShadowTexture = makeShadow(isLight);
+      newShadowTexture.needsUpdate = true;
+      shadowTexture.dispose();
+      shadowMaterial.map = newShadowTexture;
+      shadowMaterial.needsUpdate = true;
+
+      // Reapply the current animation pose immediately. This prevents an
+      // active scroll journey from retaining the previous frame's theme.
+      apply(current);
+      renderer.render(scene, camera);
     },
     setProgress: (progress: number) => {
       target = clamp01(progress);

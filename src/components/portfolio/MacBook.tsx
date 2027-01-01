@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { githubProfile } from "@/data/projects";
 import { createMacBookScene } from "@/components/portfolio/macbookScene";
 import { resetScrollToTop, resetScrollToTopIfIdle } from "@/lib/scroll-reset";
-import { isDarkNow, onThemeChange } from "@/lib/theme";
+import { isDarkNow, onThemeChange, getResolvedDark } from "@/lib/theme";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -27,6 +27,16 @@ const INTRO_END = 0.22;
 /** Scroll progress where the spin/lid-open phase ends (matches OPEN_END in macbookScene.ts). */
 const OPEN_END = 0.5;
 
+// Subscribe to theme changes using a synchronous store for SSR compatibility
+function useTheme() {
+  const isDark = useSyncExternalStore(
+    (callback) => onThemeChange(callback),
+    () => isDarkNow(),
+    () => false // SSR fallback - assume dark
+  );
+  return !isDark;
+}
+
 export function MacBook() {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -34,13 +44,18 @@ export function MacBook() {
   const hintRef = useRef<HTMLParagraphElement>(null);
   const gradeRef = useRef<HTMLDivElement>(null);
   const fadeOverlayRef = useRef<HTMLDivElement>(null);
-  const [isLight, setIsLight] = useState<true | false>(true);
+  const isLight = useTheme();
+  const isLightRef = useRef(isLight);
   const [mounted, setMounted] = useState(false);
 
+  // Keep ref in sync with theme for use in callbacks
+  useEffect(() => {
+    isLightRef.current = isLight;
+  }, [isLight]);
+
+  // Mark as mounted after hydration so we use the correct theme value
   useEffect(() => {
     setMounted(true);
-    setIsLight(!isDarkNow());
-    return onThemeChange(() => setIsLight(!isDarkNow()));
   }, []);
 
   // Runs before paint: stop the browser from restoring a previous scroll
@@ -78,6 +93,9 @@ export function MacBook() {
   }, []);
 
   useEffect(() => {
+    // Wait for hydration to complete so useTheme() returns the correct client-side value
+    if (!mounted) return;
+
     const stage = stageRef.current;
     const host = canvasRef.current;
     if (!stage || !host) return;
@@ -183,9 +201,8 @@ export function MacBook() {
     const unsubscribeTheme = onThemeChange(() => {
       console.log("[MacBook] onThemeChange callback fired");
       const newIsLight = !isDarkNow();
-      console.log("[MacBook] newIsLight:", newIsLight, "current isLight:", isLight);
-      if (newIsLight !== isLight) {
-        setIsLight(newIsLight);
+      console.log("[MacBook] newIsLight:", newIsLight, "current isLight:", isLightRef.current);
+      if (newIsLight !== isLightRef.current) {
         console.log("[MacBook] Calling scene.setTheme with:", newIsLight);
         scene.setTheme(newIsLight);
         console.log("[MacBook] scene.setTheme returned");
@@ -306,7 +323,7 @@ export function MacBook() {
         content.removeAttribute("data-revealed");
       }
     };
-  }, []);
+  }, [mounted]);
 
   return (
     <section id="home" ref={stageRef} className="mb-stage" aria-label="MacBook opening">
@@ -321,11 +338,11 @@ export function MacBook() {
         style={{
           position: "fixed",
           inset: 0,
-          background: isLight ? "#f0f1f3" : "#0b0d10",
           opacity: 0,
           pointerEvents: "none",
           zIndex: 15, // Above canvas container (z-index: 0), below navbar (z-index: 40)
           transition: "opacity 0.4s ease-out, background 0.3s ease",
+          background: isLight ? "#f0f1f3" : "#0b0d10",
         }}
       />
       <div className="mb-sticky">
